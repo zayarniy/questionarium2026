@@ -126,15 +126,45 @@ foreach ($questionnaires as $q) {
             transform: translateY(-2px);
         }
         
+        /* Исправление для мобильных устройств - кнопки не выезжают за пределы */
+        .questionnaire-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        @media (min-width: 768px) {
+            .questionnaire-content {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: flex-start;
+            }
+        }
+        
+        .questionnaire-info {
+            flex: 1;
+            min-width: 0; /* Важно для правильного переноса текста */
+            word-wrap: break-word;
+        }
+        
         .questionnaire-actions {
             display: flex;
             gap: 0.5rem;
             flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+        
+        @media (min-width: 768px) {
+            .questionnaire-actions {
+                justify-content: flex-end;
+                flex-shrink: 0;
+            }
         }
         
         .btn-survey {
             background-color: #28a745;
             color: white;
+            white-space: nowrap;
         }
         
         .btn-survey:hover {
@@ -142,7 +172,26 @@ foreach ($questionnaires as $q) {
             color: white;
         }
         
-        /* Стили для интерфейса опроса (из предоставленного кода) */
+        /* Компактные кнопки для мобильных */
+        @media (max-width: 767px) {
+            .btn-sm {
+                padding: 0.25rem 0.4rem;
+                font-size: 0.75rem;
+            }
+            
+            .questionnaire-actions {
+                width: 100%;
+            }
+            
+            .btn-survey {
+                flex: 1;
+                white-space: normal;
+                font-size: 0.8rem;
+                padding: 0.4rem 0.5rem;
+            }
+        }
+        
+        /* Стили для интерфейса опроса */
         .question-item {
             padding: 12px 15px;
             margin-bottom: 8px;
@@ -152,6 +201,7 @@ foreach ($questionnaires as $q) {
             cursor: pointer;
             transition: all 0.2s;
             position: relative;
+            word-wrap: break-word;
         }
         
         .question-item:hover {
@@ -183,6 +233,7 @@ foreach ($questionnaires as $q) {
             position: relative;
             cursor: pointer;
             transition: all 0.2s;
+            word-wrap: break-word;
         }
         
         .student-question-item:hover {
@@ -226,6 +277,7 @@ foreach ($questionnaires as $q) {
             padding: 5px 10px;
             border-radius: 20px;
             font-size: 0.8rem;
+            white-space: nowrap;
         }
         
         .play-icon {
@@ -278,6 +330,7 @@ foreach ($questionnaires as $q) {
         .export-preview-item {
             padding: 8px;
             border-bottom: 1px solid #dee2e6;
+            word-wrap: break-word;
         }
         
         .export-preview-item:last-child {
@@ -296,12 +349,29 @@ foreach ($questionnaires as $q) {
             font-weight: 600;
             color: var(--primary-color);
             margin-bottom: 5px;
+            word-wrap: break-word;
         }
         
         .footer-note {
             font-size: 0.85rem;
             color: #6c757d;
             margin-top: 10px;
+        }
+        
+        /* Адаптивные отступы */
+        @media (max-width: 767px) {
+            .container {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .card-body {
+                padding: 1rem;
+            }
         }
     </style>
 </head>
@@ -345,19 +415,19 @@ foreach ($questionnaires as $q) {
         </div>
 
         <!-- Публичная ссылка -->
-        <div class="alert alert-info">
+        <div class="alert alert-info d-flex flex-wrap align-items-center gap-2">
             <i class="bi bi-share"></i> 
-            Ваша публичная ссылка: 
-            <a href="public.php?user=<?php echo $_SESSION['public_slug']; ?>" target="_blank" class="alert-link">
+            <span class="flex-grow-1">Ваша публичная ссылка:</span>
+            <a href="public.php?user=<?php echo $_SESSION['public_slug']; ?>" target="_blank" class="alert-link text-break">
                 <?php echo $_SERVER['HTTP_HOST']; ?>/public.php?user=<?php echo $_SESSION['public_slug']; ?>
             </a>
-            <button class="btn btn-sm btn-outline-info ms-2" onclick="copyPublicLink()">
-                <i class="bi bi-files"></i> Копировать
+            <button class="btn btn-sm btn-outline-info ms-auto" onclick="copyPublicLink()">
+                <i class="bi bi-files"></i>
             </button>
         </div>
 
         <!-- Вкладки -->
-        <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+        <ul class="nav nav-tabs mb-4 flex-wrap" id="myTab" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="questionnaires-tab" data-bs-toggle="tab" data-bs-target="#questionnaires" type="button" role="tab">
                     <i class="bi bi-list-check"></i> Опросники
@@ -375,7 +445,7 @@ foreach ($questionnaires as $q) {
             <!-- Вкладка опросников -->
             <div class="tab-pane fade show active" id="questionnaires" role="tabpanel">
                 <div class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-4 mb-4">
                         <div class="card theme-card">
                             <div class="card-header bg-primary text-white">
                                 <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Добавить опросник</h5>
@@ -418,7 +488,7 @@ foreach ($questionnaires as $q) {
                         </div>
                     </div>
                     
-                    <div class="col-md-8">
+                    <div class="col-md-8 mb-4">
                         <div class="card theme-card">
                             <div class="card-header bg-primary text-white">
                                 <h5 class="mb-0"><i class="bi bi-list-check"></i> Мои опросники</h5>
@@ -427,14 +497,14 @@ foreach ($questionnaires as $q) {
                                 <div id="questionnairesList">
                                     <?php foreach ($questionnaires as $q): ?>
                                         <div class="questionnaire-item" data-id="<?php echo $q['id']; ?>">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div>
+                                            <div class="questionnaire-content">
+                                                <div class="questionnaire-info">
                                                     <h6 class="mb-1"><?php echo htmlspecialchars($q['name']); ?></h6>
                                                     <p class="mb-1 text-muted small"><?php echo htmlspecialchars($q['description']); ?></p>
-                                                    <p class="mb-1 small">
+                                                    <p class="mb-1 small text-break">
                                                         <i class="bi bi-link-45deg"></i> 
-                                                        <a href="<?php echo htmlspecialchars($q['url']); ?>" target="_blank">
-                                                            <?php echo htmlspecialchars(substr($q['url'], 0, 50)) . '...'; ?>
+                                                        <a href="<?php echo htmlspecialchars($q['url']); ?>" target="_blank" class="text-break">
+                                                            <?php echo htmlspecialchars($q['url']); ?>
                                                         </a>
                                                     </p>
                                                     <p class="mb-1 small">
@@ -458,7 +528,7 @@ foreach ($questionnaires as $q) {
                                                             data-name="<?php echo htmlspecialchars($q['name']); ?>"
                                                             data-url="<?php echo htmlspecialchars($q['url']); ?>"
                                                             onclick="openSurveyModal(this)">
-                                                        <i class="bi bi-play-circle"></i> Провести опрос
+                                                        <i class="bi bi-play-circle"></i> <span class="d-none d-sm-inline">Опрос</span>
                                                     </button>
                                                     <button class="btn btn-sm btn-outline-primary edit-questionnaire" 
                                                             data-id="<?php echo $q['id']; ?>"
@@ -492,7 +562,7 @@ foreach ($questionnaires as $q) {
             <!-- Вкладка меток -->
             <div class="tab-pane fade" id="labels" role="tabpanel">
                 <div class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-4 mb-4">
                         <div class="card theme-card">
                             <div class="card-header bg-primary text-white">
                                 <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Добавить метку</h5>
@@ -521,20 +591,20 @@ foreach ($questionnaires as $q) {
                         </div>
                     </div>
                     
-                    <div class="col-md-8">
+                    <div class="col-md-8 mb-4">
                         <div class="card theme-card">
                             <div class="card-header bg-primary text-white">
                                 <h5 class="mb-0"><i class="bi bi-tags"></i> Мои метки</h5>
                             </div>
                             <div class="card-body">
-                                <div id="labelsList" class="row">
+                                <div id="labelsList" class="row g-2">
                                     <?php foreach ($labels as $label): ?>
-                                        <div class="col-md-6 mb-2">
+                                        <div class="col-12 col-sm-6">
                                             <div class="d-flex justify-content-between align-items-center p-2 border rounded" data-id="<?php echo $label['id']; ?>">
                                                 <span class="label-badge" style="background-color: <?php echo $label['color']; ?>">
                                                     <?php echo htmlspecialchars($label['name']); ?>
                                                 </span>
-                                                <div>
+                                                <div class="flex-shrink-0">
                                                     <button class="btn btn-sm btn-outline-primary edit-label" 
                                                             data-id="<?php echo $label['id']; ?>"
                                                             data-name="<?php echo htmlspecialchars($label['name']); ?>"
@@ -551,9 +621,11 @@ foreach ($questionnaires as $q) {
                                     <?php endforeach; ?>
                                     
                                     <?php if (empty($labels)): ?>
-                                        <div class="empty-state">
-                                            <i class="bi bi-tags"></i>
-                                            <p>У вас пока нет меток. Добавьте первую!</p>
+                                        <div class="col-12">
+                                            <div class="empty-state">
+                                                <i class="bi bi-tags"></i>
+                                                <p>У вас пока нет меток. Добавьте первую!</p>
+                                            </div>
                                         </div>
                                     <?php endif; ?>
                                 </div>
@@ -567,7 +639,7 @@ foreach ($questionnaires as $q) {
 
     <!-- Модальное окно для проведения опроса -->
     <div class="modal fade" id="surveyModal" tabindex="-1" aria-labelledby="surveyModalLabel" aria-hidden="true" data-bs-backdrop="static">
-        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-lg-down">
             <div class="modal-content">
                 <div class="modal-header bg-success text-white">
                     <h5 class="modal-title" id="surveyModalLabel">
@@ -636,10 +708,10 @@ foreach ($questionnaires as $q) {
                                     </div>
                                     <div class="d-flex align-items-center mb-2">
                                         <button class="btn btn-outline-primary btn-sm me-2" id="surveyTestVoiceBtn">
-                                            <i class="bi bi-volume-up"></i> Тест озвучки
+                                            <i class="bi bi-volume-up"></i> Тест
                                         </button>
                                         <div class="footer-note">
-                                            При включенной озвучке вопросы будут зачитываться
+                                            При включенной озвучке вопросы зачитываются
                                         </div>
                                     </div>
                                 </div>
@@ -657,10 +729,10 @@ foreach ($questionnaires as $q) {
                                     
                                     <div id="surveySelectedTopicInfo" class="mb-3" style="display: none;">
                                         <p class="mb-1">Выбрано тем: <strong id="surveyCurrentTopicsCount">0</strong></p>
-                                        <p class="mb-3 text-muted">Кликните по вопросу, чтобы добавить его ученику</p>
+                                        <p class="mb-3 text-muted">Кликните по вопросу, чтобы добавить</p>
                                     </div>
                                     
-                                    <div id="surveyQuestionsContainer">
+                                    <div id="surveyQuestionsContainer" class="overflow-auto" style="max-height: 400px;">
                                         <div class="empty-state">
                                             <i class="bi bi-question-square"></i>
                                             <p>Выберите тему, чтобы увидеть вопросы</p>
@@ -675,17 +747,17 @@ foreach ($questionnaires as $q) {
                             <div class="card theme-card h-100">
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <h5 class="section-title mb-0"><i class="bi bi-person"></i> Вопросы для ученика</h5>
+                                        <h5 class="section-title mb-0"><i class="bi bi-person"></i> Вопросы ученика</h5>
                                         <span class="badge bg-success" id="surveyStudentQuestionsCount">0 вопросов</span>
                                     </div>
                                     
                                     <div class="d-grid gap-2 mb-3">
                                         <button class="btn btn-accent" id="surveyRandomQuestionBtn" disabled>
-                                            <i class="bi bi-shuffle"></i> Выбрать случайный вопрос
+                                            <i class="bi bi-shuffle"></i> Случайный вопрос
                                         </button>
                                     </div>
                                     
-                                    <div id="surveyStudentQuestionsContainer" class="student-questions">
+                                    <div id="surveyStudentQuestionsContainer" class="student-questions" style="max-height: 400px;">
                                         <div class="empty-state">
                                             <i class="bi bi-journal-plus"></i>
                                             <p>Добавьте вопросы из списка слева</p>
@@ -694,10 +766,10 @@ foreach ($questionnaires as $q) {
                                     
                                     <div class="mt-3">
                                         <button class="btn btn-outline-secondary w-100 mb-2" id="surveyClearAllBtn" disabled>
-                                            <i class="bi bi-trash"></i> Очистить все вопросы
+                                            <i class="bi bi-trash"></i> Очистить все
                                         </button>
                                         <button class="btn btn-outline-primary w-100" id="surveyExportQuestionsBtn" disabled>
-                                            <i class="bi bi-download"></i> Экспортировать вопросы
+                                            <i class="bi bi-download"></i> Экспорт
                                         </button>
                                     </div>
                                 </div>
@@ -725,7 +797,7 @@ foreach ($questionnaires as $q) {
 
     <!-- Модальное окно экспорта -->
     <div class="modal fade export-modal" id="surveyExportModal" tabindex="-1" aria-labelledby="surveyExportModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="surveyExportModalLabel"><i class="bi bi-download"></i> Экспорт вопросов</h5>
@@ -735,21 +807,21 @@ foreach ($questionnaires as $q) {
                     <div class="mb-3">
                         <label for="surveyExportFileName" class="form-label">Имя файла</label>
                         <input type="text" class="form-control" id="surveyExportFileName" value="вопросы-для-ученика">
-                        <div class="form-text">Будет использовано для сохранения файла (расширение .txt добавится автоматически)</div>
+                        <div class="form-text">Расширение .txt добавится автоматически</div>
                     </div>
                     
                     <div class="mb-3">
                         <label class="form-label">Предпросмотр (<span id="surveyExportPreviewCount">0</span> вопросов):</label>
                         <div class="export-preview" id="surveyExportPreview">
-                            <!-- Предпросмотр вопросов будет здесь -->
+                            <!-- Предпросмотр -->
                         </div>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="surveyExportFormat" class="form-label">Формат экспорта</label>
+                        <label for="surveyExportFormat" class="form-label">Формат</label>
                         <select class="form-select" id="surveyExportFormat">
                             <option value="simple">Простой текст</option>
-                            <option value="detailed">Подробный (с темой и примечаниями)</option>
+                            <option value="detailed">Подробный (с темой)</option>
                             <option value="numbered">Нумерованный список</option>
                         </select>
                     </div>
@@ -1285,11 +1357,11 @@ foreach ($questionnaires as $q) {
                 questionElement.className = 'question-item';
                 questionElement.innerHTML = `
                     <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <strong>${question.question.replace(/"/g, '&quot;')}</strong>
-                            ${question.note ? `<div class="text-muted small mt-1"><i class="bi bi-info-circle"></i> ${question.note.replace(/"/g, '&quot;')}</div>` : ''}
+                        <div class="flex-grow-1">
+                            <strong>${escapeHtml(question.question)}</strong>
+                            ${question.note ? `<div class="text-muted small mt-1"><i class="bi bi-info-circle"></i> ${escapeHtml(question.note)}</div>` : ''}
                         </div>
-                        <span class="badge-theme">${question.topic}</span>
+                        <span class="badge-theme flex-shrink-0 ms-2">${question.topic}</span>
                     </div>
                     <div class="play-icon">
                         <i class="bi bi-volume-up"></i>
@@ -1376,13 +1448,13 @@ foreach ($questionnaires as $q) {
                 questionElement.className = 'student-question-item';
                 questionElement.innerHTML = `
                     <div class="d-flex justify-content-between align-items-start">
-                        <div class="me-2" style="padding-right: 30px;">
+                        <div class="flex-grow-1" style="padding-right: 30px;">
                             <span class="badge bg-secondary rounded-pill">${index + 1}</span>
-                            <strong>${question.question.replace(/"/g, '&quot;')}</strong>
-                            ${question.note ? `<div class="text-muted small mt-1"><i class="bi bi-info-circle"></i> ${question.note.replace(/"/g, '&quot;')}</div>` : ''}
+                            <strong>${escapeHtml(question.question)}</strong>
+                            ${question.note ? `<div class="text-muted small mt-1"><i class="bi bi-info-circle"></i> ${escapeHtml(question.note)}</div>` : ''}
                             <div class="small mt-1"><span class="badge bg-primary">${question.topic}</span></div>
                         </div>
-                        <button class="btn btn-sm btn-outline-danger survey-remove-btn" data-id="${question.id}">
+                        <button class="btn btn-sm btn-outline-danger survey-remove-btn flex-shrink-0" data-id="${question.id}">
                             <i class="bi bi-x"></i>
                         </button>
                     </div>
@@ -1476,19 +1548,19 @@ foreach ($questionnaires as $q) {
             surveyStudentQuestions.forEach((question, index) => {
                 switch(format) {
                     case 'simple':
-                        previewHTML += `<div class="export-preview-item">${question.question}</div>`;
+                        previewHTML += `<div class="export-preview-item">${escapeHtml(question.question)}</div>`;
                         break;
                     case 'detailed':
                         previewHTML += `
                             <div class="export-preview-item">
-                                <strong>${question.question}</strong>
-                                <div class="small text-muted">Тема: ${question.topic}</div>
-                                ${question.note ? `<div class="small text-muted">Примечание: ${question.note}</div>` : ''}
+                                <strong>${escapeHtml(question.question)}</strong>
+                                <div class="small text-muted">Тема: ${escapeHtml(question.topic)}</div>
+                                ${question.note ? `<div class="small text-muted">Примечание: ${escapeHtml(question.note)}</div>` : ''}
                             </div>
                         `;
                         break;
                     case 'numbered':
-                        previewHTML += `<div class="export-preview-item">${index + 1}. ${question.question}</div>`;
+                        previewHTML += `<div class="export-preview-item">${index + 1}. ${escapeHtml(question.question)}</div>`;
                         break;
                 }
             });
@@ -1636,6 +1708,13 @@ foreach ($questionnaires as $q) {
             }
             
             surveySpeechSynth.speak(utterance);
+        }
+        
+        // Экранирование HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
         }
         
         // Обновление счетчиков в опросе
