@@ -50,6 +50,9 @@ foreach ($questionnaires as $q) {
             --accent-color: #4cc9f0;
             --light-color: #f8f9fa;
             --dark-color: #212529;
+            --success-color: #06d6a0;
+            --warning-color: #ffb703;
+            --danger-color: #ef476f;
         }
         
         body {
@@ -126,7 +129,16 @@ foreach ($questionnaires as $q) {
             transform: translateY(-2px);
         }
         
-        /* Исправление для мобильных устройств - кнопки не выезжают за пределы */
+        .questionnaire-item.inactive {
+            background-color: #f8f9fa;
+            opacity: 0.8;
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .questionnaire-item.inactive .questionnaire-info {
+            opacity: 0.7;
+        }
+        
         .questionnaire-content {
             display: flex;
             flex-direction: column;
@@ -143,7 +155,7 @@ foreach ($questionnaires as $q) {
         
         .questionnaire-info {
             flex: 1;
-            min-width: 0; /* Важно для правильного переноса текста */
+            min-width: 0;
             word-wrap: break-word;
         }
         
@@ -152,6 +164,7 @@ foreach ($questionnaires as $q) {
             gap: 0.5rem;
             flex-wrap: wrap;
             justify-content: flex-start;
+            align-items: center;
         }
         
         @media (min-width: 768px) {
@@ -189,6 +202,49 @@ foreach ($questionnaires as $q) {
                 font-size: 0.8rem;
                 padding: 0.4rem 0.5rem;
             }
+        }
+        
+        /* Переключатель активности */
+        .active-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            background-color: #e9ecef;
+            font-size: 0.8rem;
+        }
+        
+        .active-toggle .form-check-input {
+            width: 2.5rem;
+            height: 1.25rem;
+            margin: 0;
+            cursor: pointer;
+        }
+        
+        .active-toggle .form-check-input:checked {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-badge.active {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .status-badge.inactive {
+            background-color: var(--danger-color);
+            color: white;
         }
         
         /* Стили для интерфейса опроса */
@@ -358,6 +414,35 @@ foreach ($questionnaires as $q) {
             margin-top: 10px;
         }
         
+        /* Фильтр активности */
+        .active-filter {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .filter-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #dee2e6;
+        }
+        
+        .filter-badge:hover {
+            background-color: #e9ecef;
+        }
+        
+        .filter-badge.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
         /* Адаптивные отступы */
         @media (max-width: 767px) {
             .container {
@@ -371,6 +456,10 @@ foreach ($questionnaires as $q) {
             
             .card-body {
                 padding: 1rem;
+            }
+            
+            .active-filter {
+                flex-wrap: wrap;
             }
         }
     </style>
@@ -475,6 +564,15 @@ foreach ($questionnaires as $q) {
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
+                                            <label class="form-check-label" for="is_active">
+                                                <span class="status-indicator status-on"></span>
+                                                Активен (отображается в публичной ссылке)
+                                            </label>
+                                        </div>
+                                    </div>
                                     <div class="d-grid gap-2">
                                         <button type="submit" class="btn btn-primary" id="saveBtn">
                                             <i class="bi bi-save"></i> Сохранить
@@ -490,16 +588,34 @@ foreach ($questionnaires as $q) {
                     
                     <div class="col-md-8 mb-4">
                         <div class="card theme-card">
-                            <div class="card-header bg-primary text-white">
+                            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0"><i class="bi bi-list-check"></i> Мои опросники</h5>
+                                <div class="active-filter">
+                                    <span class="filter-badge active" onclick="filterQuestionnaires('all')" id="filterAll">
+                                        <i class="bi bi-list"></i> Все
+                                    </span>
+                                    <span class="filter-badge" onclick="filterQuestionnaires('active')" id="filterActive">
+                                        <i class="bi bi-check-circle"></i> Активные
+                                    </span>
+                                    <span class="filter-badge" onclick="filterQuestionnaires('inactive')" id="filterInactive">
+                                        <i class="bi bi-x-circle"></i> Неактивные
+                                    </span>
+                                </div>
                             </div>
                             <div class="card-body">
                                 <div id="questionnairesList">
                                     <?php foreach ($questionnaires as $q): ?>
-                                        <div class="questionnaire-item" data-id="<?php echo $q['id']; ?>">
+                                        <div class="questionnaire-item <?php echo $q['is_active'] ? '' : 'inactive'; ?>" 
+                                             data-id="<?php echo $q['id']; ?>"
+                                             data-status="<?php echo $q['is_active'] ? 'active' : 'inactive'; ?>">
                                             <div class="questionnaire-content">
                                                 <div class="questionnaire-info">
-                                                    <h6 class="mb-1"><?php echo htmlspecialchars($q['name']); ?></h6>
+                                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                                        <h6 class="mb-0"><?php echo htmlspecialchars($q['name']); ?></h6>
+                                                        <span class="status-badge <?php echo $q['is_active'] ? 'active' : 'inactive'; ?>">
+                                                            <?php echo $q['is_active'] ? 'Активен' : 'Неактивен'; ?>
+                                                        </span>
+                                                    </div>
                                                     <p class="mb-1 text-muted small"><?php echo htmlspecialchars($q['description']); ?></p>
                                                     <p class="mb-1 small text-break">
                                                         <i class="bi bi-link-45deg"></i> 
@@ -523,6 +639,16 @@ foreach ($questionnaires as $q) {
                                                     </div>
                                                 </div>
                                                 <div class="questionnaire-actions">
+                                                    <!-- Переключатель активности -->
+                                                    <div class="active-toggle">
+                                                        <div class="form-check form-switch">
+                                                            <input class="form-check-input toggle-active" 
+                                                                   type="checkbox" 
+                                                                   data-id="<?php echo $q['id']; ?>"
+                                                                   <?php echo $q['is_active'] ? 'checked' : ''; ?>>
+                                                        </div>
+                                                    </div>
+                                                    
                                                     <button class="btn btn-sm btn-success btn-survey" 
                                                             data-id="<?php echo $q['id']; ?>"
                                                             data-name="<?php echo htmlspecialchars($q['name']); ?>"
@@ -530,13 +656,16 @@ foreach ($questionnaires as $q) {
                                                             onclick="openSurveyModal(this)">
                                                         <i class="bi bi-play-circle"></i> <span class="d-none d-sm-inline">Опрос</span>
                                                     </button>
+                                                    
                                                     <button class="btn btn-sm btn-outline-primary edit-questionnaire" 
                                                             data-id="<?php echo $q['id']; ?>"
                                                             data-name="<?php echo htmlspecialchars($q['name']); ?>"
                                                             data-description="<?php echo htmlspecialchars($q['description']); ?>"
-                                                            data-url="<?php echo htmlspecialchars($q['url']); ?>">
+                                                            data-url="<?php echo htmlspecialchars($q['url']); ?>"
+                                                            data-active="<?php echo $q['is_active']; ?>">
                                                         <i class="bi bi-pencil"></i>
                                                     </button>
+                                                    
                                                     <button class="btn btn-sm btn-outline-danger delete-questionnaire" 
                                                             data-id="<?php echo $q['id']; ?>">
                                                         <i class="bi bi-trash"></i>
@@ -899,6 +1028,16 @@ foreach ($questionnaires as $q) {
                     removeLabelFromQuestionnaire(this);
                 });
             });
+            
+            // Обработчики для переключателей активности
+            document.querySelectorAll('.toggle-active').forEach(toggle => {
+                toggle.addEventListener('change', function() {
+                    toggleActive(this);
+                });
+            });
+            
+            // Устанавливаем активный фильтр
+            document.getElementById('filterAll').classList.add('active');
         });
         
         // Копирование публичной ссылки
@@ -918,6 +1057,7 @@ foreach ($questionnaires as $q) {
                 name: document.getElementById('name').value,
                 description: document.getElementById('description').value,
                 url: document.getElementById('url').value,
+                is_active: document.getElementById('is_active').checked ? 1 : 0,
                 labels: $('#label_select').val()
             };
             
@@ -946,11 +1086,13 @@ foreach ($questionnaires as $q) {
             const name = btn.dataset.name;
             const description = btn.dataset.description;
             const url = btn.dataset.url;
+            const isActive = btn.dataset.active === '1';
             
             document.getElementById('edit_id').value = id;
             document.getElementById('name').value = name;
             document.getElementById('description').value = description;
             document.getElementById('url').value = url;
+            document.getElementById('is_active').checked = isActive;
             
             // Загружаем метки опросника
             $.ajax({
@@ -975,6 +1117,7 @@ foreach ($questionnaires as $q) {
             document.getElementById('name').value = '';
             document.getElementById('description').value = '';
             document.getElementById('url').value = '';
+            document.getElementById('is_active').checked = true;
             $('#label_select').val([]).trigger('change');
             document.getElementById('saveBtn').innerHTML = '<i class="bi bi-save"></i> Сохранить';
             document.getElementById('cancelEdit').style.display = 'none';
@@ -1000,6 +1143,98 @@ foreach ($questionnaires as $q) {
                     }
                 }
             });
+        }
+        
+        // Переключение активности опросника
+        function toggleActive(toggle) {
+            const id = toggle.dataset.id;
+            const isActive = toggle.checked ? 1 : 0;
+            
+            $.ajax({
+                url: 'api/toggle_questionnaire_active.php',
+                method: 'POST',
+                data: { 
+                    id: id,
+                    is_active: isActive 
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.success) {
+                        // Обновляем отображение статуса
+                        const questionnaireItem = toggle.closest('.questionnaire-item');
+                        const statusBadge = questionnaireItem.querySelector('.status-badge');
+                        
+                        if (isActive) {
+                            questionnaireItem.classList.remove('inactive');
+                            statusBadge.className = 'status-badge active';
+                            statusBadge.textContent = 'Активен';
+                            showAlert('Опросник активирован', 'success');
+                        } else {
+                            questionnaireItem.classList.add('inactive');
+                            statusBadge.className = 'status-badge inactive';
+                            statusBadge.textContent = 'Неактивен';
+                            showAlert('Опросник деактивирован', 'info');
+                        }
+                        
+                        // Обновляем data-status
+                        questionnaireItem.dataset.status = isActive ? 'active' : 'inactive';
+                        
+                        // Обновляем фильтр
+                        applyCurrentFilter();
+                    } else {
+                        showAlert('Ошибка: ' + response.error, 'danger');
+                        // Возвращаем переключатель в исходное состояние
+                        toggle.checked = !toggle.checked;
+                    }
+                },
+                error: function() {
+                    showAlert('Ошибка при обновлении статуса', 'danger');
+                    toggle.checked = !toggle.checked;
+                }
+            });
+        }
+        
+        // Фильтрация опросников
+        let currentFilter = 'all';
+        
+        function filterQuestionnaires(filter) {
+            currentFilter = filter;
+            
+            // Обновляем активный класс у фильтров
+            document.querySelectorAll('.filter-badge').forEach(badge => {
+                badge.classList.remove('active');
+            });
+            document.getElementById('filter' + filter.charAt(0).toUpperCase() + filter.slice(1)).classList.add('active');
+            
+            applyCurrentFilter();
+        }
+        
+        function applyCurrentFilter() {
+            document.querySelectorAll('.questionnaire-item').forEach(item => {
+                const status = item.dataset.status;
+                
+                switch(currentFilter) {
+                    case 'all':
+                        item.style.display = 'block';
+                        break;
+                    case 'active':
+                        item.style.display = status === 'active' ? 'block' : 'none';
+                        break;
+                    case 'inactive':
+                        item.style.display = status === 'inactive' ? 'block' : 'none';
+                        break;
+                }
+            });
+            
+            // Показываем сообщение, если нет видимых опросников
+            const visibleItems = document.querySelectorAll('.questionnaire-item[style="display: block;"]');
+            const emptyMessage = document.querySelector('.empty-state');
+            
+            if (visibleItems.length === 0 && emptyMessage) {
+                emptyMessage.style.display = 'block';
+            } else if (emptyMessage) {
+                emptyMessage.style.display = 'none';
+            }
         }
         
         // Сохранение метки

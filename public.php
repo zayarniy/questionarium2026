@@ -17,7 +17,7 @@ if (!$user) {
 }
 
 // Получаем опросники пользователя
-$stmt = $pdo->prepare("SELECT * FROM questionnaires WHERE user_id = ? ORDER BY created_at DESC");
+$stmt = $pdo->prepare("SELECT * FROM questionnaires WHERE user_id = ? AND is_active=1 ORDER BY created_at DESC");
 $stmt->execute([$user['id']]);
 $questionnaires = $stmt->fetchAll();
 

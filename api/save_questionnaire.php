@@ -14,6 +14,7 @@ $id = $_POST['id'] ?? null;
 $name = $_POST['name'] ?? '';
 $description = $_POST['description'] ?? '';
 $url = $_POST['url'] ?? '';
+$is_active = isset($_POST['is_active']) ? (int)$_POST['is_active'] : 1;
 $labels = $_POST['labels'] ?? [];
 
 // Получаем количество вопросов из TSV
@@ -30,10 +31,10 @@ try {
         // Обновление
         $stmt = $pdo->prepare("
             UPDATE questionnaires 
-            SET name = ?, description = ?, url = ?, question_count = ? 
+            SET name = ?, description = ?, url = ?, question_count = ?, is_active = ? 
             WHERE id = ? AND user_id = ?
         ");
-        $stmt->execute([$name, $description, $url, $question_count, $id, $user_id]);
+        $stmt->execute([$name, $description, $url, $question_count, $is_active, $id, $user_id]);
         
         // Удаляем старые связи с метками
         $stmt = $pdo->prepare("DELETE FROM questionnaire_labels WHERE questionnaire_id = ?");
@@ -41,10 +42,10 @@ try {
     } else {
         // Добавление
         $stmt = $pdo->prepare("
-            INSERT INTO questionnaires (user_id, name, description, url, question_count) 
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO questionnaires (user_id, name, description, url, question_count, is_active) 
+            VALUES (?, ?, ?, ?, ?, ?)
         ");
-        $stmt->execute([$user_id, $name, $description, $url, $question_count]);
+        $stmt->execute([$user_id, $name, $description, $url, $question_count, $is_active]);
         $id = $pdo->lastInsertId();
     }
     
