@@ -378,6 +378,38 @@ function formatDate($date) {
             color: #dee2e6;
         }
         
+        /* Карточка метки */
+        .label-card {
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 1rem;
+            transition: all 0.2s;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .label-card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .label-preview {
+            padding: 0.5rem;
+            border-radius: 8px;
+            color: white;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .label-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+            margin-top: auto;
+        }
+        
         /* Адаптивность */
         @media (max-width: 767px) {
             .container {
@@ -438,6 +470,34 @@ function formatDate($date) {
             border-radius: 10px;
             box-shadow: 0 0 20px rgba(0,0,0,0.1);
         }
+        
+        /* Публичная ссылка */
+        .public-link-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: #e9ecef;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+        }
+        
+        .public-link {
+            flex: 1;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+            word-break: break-all;
+        }
+        
+        .refresh-link {
+            cursor: pointer;
+            color: var(--primary-color);
+            transition: transform 0.3s;
+        }
+        
+        .refresh-link:hover {
+            transform: rotate(180deg);
+        }
     </style>
 </head>
 <body>
@@ -490,15 +550,18 @@ function formatDate($date) {
         </div>
 
         <!-- Публичная ссылка -->
-        <div class="alert alert-info d-flex flex-wrap align-items-center gap-2">
-            <i class="bi bi-share"></i> 
-            <span class="flex-grow-1">Ваша публичная ссылка:</span>
-            <a href="public.php?user=<?php echo $_SESSION['public_slug']; ?>" target="_blank" class="alert-link text-break">
-                <?php echo $_SERVER['HTTP_HOST']; ?>/public.php?user=<?php echo $_SESSION['public_slug']; ?>
-            </a>
-            <button class="btn btn-sm btn-outline-info ms-auto" onclick="copyPublicLink()">
-                <i class="bi bi-files"></i>
-            </button>
+        <div class="alert alert-info">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <i class="bi bi-share"></i>
+                <span class="fw-bold">Ваша публичная ссылка:</span>
+                <div class="public-link-container flex-grow-1">
+                    <span class="public-link" id="publicLink">
+                        <?php echo $_SERVER['HTTP_HOST']; ?>/public.php?user=<?php echo $_SESSION['public_slug']; ?>
+                    </span>
+                    <i class="bi bi-files refresh-link" title="Копировать" onclick="copyPublicLink()"></i>
+                    <i class="bi bi-arrow-repeat refresh-link" title="Сгенерировать новую" onclick="generateNewPublicLink()"></i>
+                </div>
+            </div>
         </div>
 
         <!-- Вкладки -->
@@ -516,6 +579,11 @@ function formatDate($date) {
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="labels-tab" data-bs-toggle="tab" data-bs-target="#labels" type="button" role="tab">
                     <i class="bi bi-tags"></i> Метки
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="add-label-tab" data-bs-toggle="tab" data-bs-target="#add-label" type="button" role="tab">
+                    <i class="bi bi-plus-tag"></i> Добавить метку
                 </button>
             </li>
         </ul>
@@ -706,7 +774,7 @@ function formatDate($date) {
                                         <label class="form-label">Метки</label>
                                         <div class="border rounded p-3" id="add_labels_container">
                                             <?php if (empty($labels)): ?>
-                                                <p class="text-muted mb-0">Нет доступных меток. Создайте метки на вкладке "Метки".</p>
+                                                <p class="text-muted mb-0">Нет доступных меток. Создайте метки на вкладке "Добавить метку".</p>
                                             <?php else: ?>
                                                 <div class="row">
                                                     <?php foreach ($labels as $label): ?>
@@ -748,86 +816,93 @@ function formatDate($date) {
                 </div>
             </div>
 
-            <!-- Вкладка меток -->
+            <!-- Вкладка со списком меток -->
             <div class="tab-pane fade" id="labels" role="tabpanel">
                 <div class="row">
-                    <div class="col-md-4 mb-4">
+                    <div class="col-12">
                         <div class="card theme-card">
-                            <div class="card-header bg-primary text-white">
-                                <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Добавить метку</h5>
+                            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-tags"></i> Мои метки</h5>
+                                <span class="badge bg-light text-dark"><?php echo count($labels); ?></span>
                             </div>
                             <div class="card-body">
-                                <form id="labelForm">
-                                    <input type="hidden" id="label_edit_id" name="label_edit_id">
-                                    <div class="mb-3">
-                                        <label class="form-label">Название метки</label>
-                                        <input type="text" class="form-control" id="label_name" name="label_name" required>
+                                <?php if (empty($labels)): ?>
+                                    <div class="empty-state">
+                                        <i class="bi bi-tags"></i>
+                                        <p>У вас пока нет меток. Создайте первую на вкладке "Добавить метку".</p>
                                     </div>
-                                    <div class="mb-3">
-                                        <label class="form-label">Цвет</label>
-                                        <input type="color" class="form-control form-control-color" id="label_color" name="label_color" value="#4361ee">
+                                <?php else: ?>
+                                    <div class="row g-3" id="labelsList">
+                                        <?php foreach ($labels as $label): 
+                                            $count = 0;
+                                            foreach ($questionnaire_labels as $labels) {
+                                                foreach ($labels as $l) {
+                                                    if ($l['id'] == $label['id']) $count++;
+                                                }
+                                            }
+                                        ?>
+                                            <div class="col-md-4 col-sm-6">
+                                                <div class="label-card" data-id="<?php echo $label['id']; ?>">
+                                                    <div class="label-preview" style="background-color: <?php echo $label['color']; ?>">
+                                                        <?php echo htmlspecialchars($label['name']); ?>
+                                                    </div>
+                                                    <div class="mb-2 text-center">
+                                                        <span class="badge bg-secondary">Используется в <?php echo $count; ?> опросниках</span>
+                                                    </div>
+                                                    <div class="label-actions">
+                                                        <button class="btn btn-sm btn-outline-primary edit-label" 
+                                                                data-id="<?php echo $label['id']; ?>"
+                                                                data-name="<?php echo htmlspecialchars($label['name']); ?>"
+                                                                data-color="<?php echo $label['color']; ?>">
+                                                            <i class="bi bi-pencil"></i> Редактировать
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-danger delete-label" 
+                                                                data-id="<?php echo $label['id']; ?>">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; ?>
                                     </div>
-                                    <div class="d-grid gap-2">
-                                        <button type="submit" class="btn btn-primary" id="saveLabelBtn">
-                                            <i class="bi bi-save"></i> Сохранить
-                                        </button>
-                                        <button type="button" class="btn btn-secondary" id="cancelLabelEdit" style="display: none;">
-                                            <i class="bi bi-x-circle"></i> Отмена
-                                        </button>
-                                    </div>
-                                </form>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="col-md-8 mb-4">
+                </div>
+            </div>
+
+            <!-- Вкладка добавления метки -->
+            <div class="tab-pane fade" id="add-label" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-6 mx-auto">
                         <div class="card theme-card">
                             <div class="card-header bg-primary text-white">
-                                <h5 class="mb-0"><i class="bi bi-tags"></i> Мои метки</h5>
+                                <h5 class="mb-0"><i class="bi bi-plus-tag"></i> Добавить новую метку</h5>
                             </div>
                             <div class="card-body">
-                                <div id="labelsList" class="row g-2">
-                                    <?php foreach ($labels as $label): ?>
-                                        <div class="col-12 col-sm-6">
-                                            <div class="d-flex justify-content-between align-items-center p-2 border rounded" data-id="<?php echo $label['id']; ?>">
-                                                <span class="label-badge" style="background-color: <?php echo $label['color']; ?>" 
-                                                      onclick="filterBySingleLabel(<?php echo $label['id']; ?>)">
-                                                    <?php echo htmlspecialchars($label['name']); ?>
-                                                    <span class="badge bg-light text-dark ms-1"><?php 
-                                                        $count = 0;
-                                                        foreach ($questionnaire_labels as $labels) {
-                                                            foreach ($labels as $l) {
-                                                                if ($l['id'] == $label['id']) $count++;
-                                                            }
-                                                        }
-                                                        echo $count;
-                                                    ?></span>
-                                                </span>
-                                                <div class="flex-shrink-0">
-                                                    <button class="btn btn-sm btn-outline-primary edit-label" 
-                                                            data-id="<?php echo $label['id']; ?>"
-                                                            data-name="<?php echo htmlspecialchars($label['name']); ?>"
-                                                            data-color="<?php echo $label['color']; ?>">
-                                                        <i class="bi bi-pencil"></i>
-                                                    </button>
-                                                    <button class="btn btn-sm btn-outline-danger delete-label" 
-                                                            data-id="<?php echo $label['id']; ?>">
-                                                        <i class="bi bi-trash"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
+                                <form id="addLabelForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Название метки <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="add_label_name" name="name" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Цвет</label>
+                                        <input type="color" class="form-control form-control-color" id="add_label_color" name="color" value="#4361ee">
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="preview-label p-3 border rounded text-center">
+                                            <span class="label-badge" id="labelPreview" style="background-color: #4361ee; font-size: 1rem;">
+                                                Предпросмотр метки
+                                            </span>
                                         </div>
-                                    <?php endforeach; ?>
-                                    
-                                    <?php if (empty($labels)): ?>
-                                        <div class="col-12">
-                                            <div class="empty-state">
-                                                <i class="bi bi-tags"></i>
-                                                <p>У вас пока нет меток. Добавьте первую!</p>
-                                            </div>
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-save"></i> Сохранить метку
+                                        </button>
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -915,6 +990,52 @@ function formatDate($date) {
         </div>
     </div>
 
+    <!-- Модальное окно редактирования метки -->
+    <div class="modal fade" id="editLabelModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-pencil"></i> Редактирование метки
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editLabelForm">
+                        <input type="hidden" id="edit_label_id" name="id">
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Название метки <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="edit_label_name" name="name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Цвет</label>
+                            <input type="color" class="form-control form-control-color" id="edit_label_color" name="color">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="preview-label p-3 border rounded text-center">
+                                <span class="label-badge" id="edit_label_preview" style="font-size: 1rem;">
+                                    Предпросмотр
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                <i class="bi bi-x-circle"></i> Отмена
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Сохранить изменения
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Скрипты -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
     
@@ -927,14 +1048,24 @@ function formatDate($date) {
         document.addEventListener('DOMContentLoaded', function() {
             // Обработчики событий
             document.getElementById('addQuestionnaireForm').addEventListener('submit', addQuestionnaire);
-            document.getElementById('labelForm').addEventListener('submit', saveLabel);
-            document.getElementById('cancelLabelEdit').addEventListener('click', cancelLabelEdit);
+            document.getElementById('addLabelForm').addEventListener('submit', addLabel);
             document.getElementById('editQuestionnaireForm').addEventListener('submit', updateQuestionnaire);
+            document.getElementById('editLabelForm').addEventListener('submit', updateLabel);
+            
+            // Предпросмотр цвета для новой метки
+            document.getElementById('add_label_color').addEventListener('input', function(e) {
+                document.getElementById('labelPreview').style.backgroundColor = e.target.value;
+            });
+            
+            // Предпросмотр цвета для редактирования метки
+            document.getElementById('edit_label_color').addEventListener('input', function(e) {
+                document.getElementById('edit_label_preview').style.backgroundColor = e.target.value;
+            });
             
             // Обработчики для кнопок в списке меток
             document.querySelectorAll('.edit-label').forEach(btn => {
                 btn.addEventListener('click', function() {
-                    editLabel(this);
+                    openEditLabelModal(this.dataset.id, this.dataset.name, this.dataset.color);
                 });
             });
             
@@ -964,9 +1095,35 @@ function formatDate($date) {
         
         // Копирование публичной ссылки
         function copyPublicLink() {
-            const link = document.querySelector('.alert-link').href;
+            const link = document.getElementById('publicLink').textContent.trim();
             navigator.clipboard.writeText(link).then(() => {
                 showAlert('Ссылка скопирована в буфер обмена', 'success');
+            });
+        }
+        
+        // Генерация новой публичной ссылки
+        function generateNewPublicLink() {
+            if (!confirm('Сгенерировать новую публичную ссылку? Старая ссылка перестанет работать.')) return;
+            
+            showLoading(true);
+            
+            fetch('api/generate_public_slug.php', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                if (data.success) {
+                    document.getElementById('publicLink').textContent = 
+                        window.location.hostname + '/public.php?user=' + data.slug;
+                    showAlert('Новая ссылка сгенерирована', 'success');
+                } else {
+                    showAlert('Ошибка: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showAlert('Ошибка при генерации ссылки', 'danger');
             });
         }
         
@@ -1018,7 +1175,40 @@ function formatDate($date) {
             });
         }
         
-        // Открытие модального окна редактирования
+        // Добавление метки
+        function addLabel(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('add_label_name').value;
+            const color = document.getElementById('add_label_color').value;
+            
+            showLoading(true);
+            
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('color', color);
+            
+            fetch('api/save_label.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                if (data.success) {
+                    showAlert('Метка сохранена', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showAlert('Ошибка: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showAlert('Ошибка при сохранении', 'danger');
+            });
+        }
+        
+        // Открытие модального окна редактирования опросника
         function openEditModal(id) {
             showLoading(true);
             
@@ -1058,7 +1248,7 @@ function formatDate($date) {
                 });
         }
         
-        // Загрузка меток в модальное окно редактирования
+        // Загрузка меток в модальное окно редактирования опросника
         function loadEditLabels(selectedLabels) {
             const container = document.getElementById('edit_labels_list');
             if (!container) return;
@@ -1125,6 +1315,58 @@ function formatDate($date) {
                     bootstrap.Modal.getInstance(document.getElementById('editQuestionnaireModal')).hide();
                     
                     // Перезагружаем страницу после небольшой задержки
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showAlert('Ошибка: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showAlert('Ошибка при сохранении', 'danger');
+            });
+        }
+        
+        // Открытие модального окна редактирования метки
+        function openEditLabelModal(id, name, color) {
+            document.getElementById('edit_label_id').value = id;
+            document.getElementById('edit_label_name').value = name;
+            document.getElementById('edit_label_color').value = color;
+            document.getElementById('edit_label_preview').style.backgroundColor = color;
+            document.getElementById('edit_label_preview').textContent = name;
+            
+            const modal = new bootstrap.Modal(document.getElementById('editLabelModal'));
+            modal.show();
+        }
+        
+        // Обновление метки
+        function updateLabel(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('edit_label_id').value;
+            const name = document.getElementById('edit_label_name').value;
+            const color = document.getElementById('edit_label_color').value;
+            
+            showLoading(true);
+            
+            const formData = new FormData();
+            formData.append('id', id);
+            formData.append('name', name);
+            formData.append('color', color);
+            
+            fetch('api/save_label.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                if (data.success) {
+                    showAlert('Метка обновлена', 'success');
+                    
+                    // Закрываем модальное окно
+                    bootstrap.Modal.getInstance(document.getElementById('editLabelModal')).hide();
+                    
+                    // Перезагружаем страницу
                     setTimeout(() => location.reload(), 1000);
                 } else {
                     showAlert('Ошибка: ' + data.error, 'danger');
@@ -1209,67 +1451,9 @@ function formatDate($date) {
             });
         }
         
-        // Сохранение метки
-        function saveLabel(e) {
-            e.preventDefault();
-            
-            const id = document.getElementById('label_edit_id').value;
-            const name = document.getElementById('label_name').value;
-            const color = document.getElementById('label_color').value;
-            
-            showLoading(true);
-            
-            const formData = new FormData();
-            if (id) formData.append('id', id);
-            formData.append('name', name);
-            formData.append('color', color);
-            
-            fetch('api/save_label.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                showLoading(false);
-                if (data.success) {
-                    showAlert('Метка сохранена', 'success');
-                    setTimeout(() => location.reload(), 1000);
-                } else {
-                    showAlert('Ошибка: ' + data.error, 'danger');
-                }
-            })
-            .catch(error => {
-                showLoading(false);
-                showAlert('Ошибка при сохранении', 'danger');
-            });
-        }
-        
-        // Редактирование метки
-        function editLabel(btn) {
-            const id = btn.dataset.id;
-            const name = btn.dataset.name;
-            const color = btn.dataset.color;
-            
-            document.getElementById('label_edit_id').value = id;
-            document.getElementById('label_name').value = name;
-            document.getElementById('label_color').value = color;
-            
-            document.getElementById('saveLabelBtn').innerHTML = '<i class="bi bi-pencil"></i> Обновить';
-            document.getElementById('cancelLabelEdit').style.display = 'block';
-        }
-        
-        // Отмена редактирования метки
-        function cancelLabelEdit() {
-            document.getElementById('label_edit_id').value = '';
-            document.getElementById('label_name').value = '';
-            document.getElementById('label_color').value = '#4361ee';
-            document.getElementById('saveLabelBtn').innerHTML = '<i class="bi bi-save"></i> Сохранить';
-            document.getElementById('cancelLabelEdit').style.display = 'none';
-        }
-        
         // Удаление метки
         function deleteLabel(id) {
-            if (!confirm('Удалить метку?')) return;
+            if (!confirm('Удалить метку? Метка будет удалена из всех опросников.')) return;
             
             showLoading(true);
             
