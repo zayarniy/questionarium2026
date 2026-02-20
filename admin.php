@@ -626,18 +626,18 @@ function formatDate($date) {
                                         </div>
                                         <div class="filter-labels" id="labelFilters">
                                             <?php 
-                                            foreach ($labels as $label): 
+                                            foreach ($labels as $labelItem): 
                                                 $count = 0;
                                                 foreach ($questionnaire_labels as $labels) {
                                                     foreach ($labels as $l) {
-                                                        if ($l['id'] == $label['id']) $count++;
+                                                        if ($l['id'] == $labelItem['id']) $count++;
                                                     }
                                                 }
                                             ?>
-                                                <span class="filter-label-item" data-label-id="<?php echo $label['id']; ?>" 
-                                                      style="border-left: 3px solid <?php echo $label['color']; ?>"
-                                                      onclick="toggleLabelFilter(<?php echo $label['id']; ?>)">
-                                                    <?php echo htmlspecialchars($label['name']); ?>
+                                                <span class="filter-label-item" data-label-id="<?php echo $labelItem['id']; ?>" 
+                                                      style="border-left: 3px solid <?php echo $labelItem['color']; ?>"
+                                                      onclick="toggleLabelFilter(<?php echo $labelItem['id']; ?>)">
+                                                    <?php echo htmlspecialchars($labelItem['name']); ?>
                                                     <span class="badge bg-secondary"><?php echo $count; ?></span>
                                                 </span>
                                             <?php endforeach; ?>
@@ -687,11 +687,11 @@ function formatDate($date) {
                                                     <!-- Метки опросника -->
                                                     <?php if (isset($questionnaire_labels[$q['id']]) && !empty($questionnaire_labels[$q['id']])): ?>
                                                         <div class="labels-container mb-2">
-                                                            <?php foreach ($questionnaire_labels[$q['id']] as $label): ?>
-                                                                <span class="label-badge" style="background-color: <?php echo $label['color']; ?>" 
-                                                                      onclick="filterBySingleLabel(<?php echo $label['id']; ?>)">
-                                                                    <?php echo htmlspecialchars($label['name']); ?>
-                                                                    <i class="bi bi-x remove-label" data-label-id="<?php echo $label['id']; ?>" data-questionnaire-id="<?php echo $q['id']; ?>"></i>
+                                                            <?php foreach ($questionnaire_labels[$q['id']] as $labelItem): ?>
+                                                                <span class="label-badge" style="background-color: <?php echo $labelItem['color']; ?>" 
+                                                                      onclick="filterBySingleLabel(<?php echo $labelItem['id']; ?>)">
+                                                                    <?php echo htmlspecialchars($labelItem['name']); ?>
+                                                                    <i class="bi bi-x remove-label" data-label-id="<?php echo $labelItem['id']; ?>" data-questionnaire-id="<?php echo $q['id']; ?>"></i>
                                                                 </span>
                                                             <?php endforeach; ?>
                                                         </div>
@@ -777,15 +777,15 @@ function formatDate($date) {
                                                 <p class="text-muted mb-0">Нет доступных меток. Создайте метки на вкладке "Добавить метку".</p>
                                             <?php else: ?>
                                                 <div class="row">
-                                                    <?php foreach ($labels as $label): ?>
+                                                    <?php foreach ($labels as $labelItem): ?>
                                                         <div class="col-md-4 mb-2">
                                                             <div class="form-check">
                                                                 <input class="form-check-input label-checkbox" type="checkbox" 
-                                                                       name="labels[]" value="<?php echo $label['id']; ?>" 
-                                                                       id="add_label_<?php echo $label['id']; ?>">
-                                                                <label class="form-check-label" for="add_label_<?php echo $label['id']; ?>">
-                                                                    <span class="label-badge" style="background-color: <?php echo $label['color']; ?>">
-                                                                        <?php echo htmlspecialchars($label['name']); ?>
+                                                                       name="labels[]" value="<?php echo $labelItem['id']; ?>" 
+                                                                       id="add_label_<?php echo $labelItem['id']; ?>">
+                                                                <label class="form-check-label" for="add_label_<?php echo $labelItem['id']; ?>">
+                                                                    <span class="label-badge" style="background-color: <?php echo $labelItem['color']; ?>">
+                                                                        <?php echo htmlspecialchars($labelItem['name']); ?>
                                                                     </span>
                                                                 </label>
                                                             </div>
@@ -817,60 +817,66 @@ function formatDate($date) {
             </div>
 
             <!-- Вкладка со списком меток -->
-            <div class="tab-pane fade" id="labels" role="tabpanel">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card theme-card">
-                            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0"><i class="bi bi-tags"></i> Мои метки</h5>
-                                <span class="badge bg-light text-dark"><?php echo count($labels); ?></span>
-                            </div>
-                            <div class="card-body">
-                                <?php if (empty($labels)): ?>
-                                    <div class="empty-state">
-                                        <i class="bi bi-tags"></i>
-                                        <p>У вас пока нет меток. Создайте первую на вкладке "Добавить метку".</p>
-                                    </div>
-                                <?php else: ?>
-                                    <div class="row g-3" id="labelsList">
-                                        <?php foreach ($labels as $label): 
-                                            $count = 0;
-                                            foreach ($questionnaire_labels as $labels) {
-                                                foreach ($labels as $l) {
-                                                    if ($l['id'] == $label['id']) $count++;
-                                                }
-                                            }
-                                        ?>
-                                            <div class="col-md-4 col-sm-6">
-                                                <div class="label-card" data-id="<?php echo $label['id']; ?>">
-                                                    <div class="label-preview" style="background-color: <?php echo $label['color']; ?>">
-                                                        <?php echo htmlspecialchars($label['name']); ?>
-                                                    </div>
-                                                    <div class="mb-2 text-center">
-                                                        <span class="badge bg-secondary">Используется в <?php echo $count; ?> опросниках</span>
-                                                    </div>
-                                                    <div class="label-actions">
-                                                        <button class="btn btn-sm btn-outline-primary edit-label" 
-                                                                data-id="<?php echo $label['id']; ?>"
-                                                                data-name="<?php echo htmlspecialchars($label['name']); ?>"
-                                                                data-color="<?php echo $label['color']; ?>">
-                                                            <i class="bi bi-pencil"></i> Редактировать
-                                                        </button>
-                                                        <button class="btn btn-sm btn-outline-danger delete-label" 
-                                                                data-id="<?php echo $label['id']; ?>">
-                                                            <i class="bi bi-trash"></i>
-                                                        </button>
-                                                    </div>
+<!-- Вкладка со списком меток -->
+<div class="tab-pane fade" id="labels" role="tabpanel">
+    <div class="row">
+        <div class="col-12">
+            <div class="card theme-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-tags"></i> Мои метки</h5>
+                </div>
+                <div class="card-body">
+                    <div id="labelsList" class="row">
+                        <?php if (!empty($labels)): ?>
+                            <?php foreach ($labels as $labelItem): // Изменил имя переменной на $labelItem ?>
+                                <?php 
+                                $count = 0;
+                                foreach ($questionnaire_labels as $questionnaireLabels) {
+                                    foreach ($questionnaireLabels as $ql) {
+                                        if ($ql['id'] == $labelItem['id']) $count++;
+                                    }
+                                }
+                                ?>
+                                <div class="col-md-6 col-lg-4 mb-3" data-id="<?php echo $labelItem['id']; ?>">
+                                    <div class="label-card">
+                                        <div class="label-info">
+                                            <div class="label-color" style="background-color: <?php echo $labelItem['color']; ?>"></div>
+                                            <div>
+                                                <strong><?php echo htmlspecialchars($labelItem['name']); ?></strong>
+                                                <div class="label-stats">
+                                                    <i class="bi bi-question-circle"></i> <?php echo $count; ?> опросников
                                                 </div>
                                             </div>
-                                        <?php endforeach; ?>
+                                        </div>
+                                        <div class="label-actions">
+                                            <button class="btn btn-sm btn-outline-primary edit-label" 
+                                                    data-id="<?php echo $labelItem['id']; ?>"
+                                                    data-name="<?php echo htmlspecialchars($labelItem['name']); ?>"
+                                                    data-color="<?php echo $labelItem['color']; ?>">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger delete-label" 
+                                                    data-id="<?php echo $labelItem['id']; ?>">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
                                     </div>
-                                <?php endif; ?>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <div class="col-12">
+                                <div class="empty-state">
+                                    <i class="bi bi-tags"></i>
+                                    <p>У вас пока нет меток. Добавьте первую на вкладке "Добавить метку"!</p>
+                                </div>
                             </div>
-                        </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
 
             <!-- Вкладка добавления метки -->
             <div class="tab-pane fade" id="add-label" role="tabpanel">
