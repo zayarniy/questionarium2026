@@ -103,6 +103,17 @@ foreach ($questionnaires as $q) {
             border-radius: 0.375rem;
             margin-right: 0.25rem;
             margin-bottom: 0.25rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .label-badge:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+        
+        .label-badge.selected {
+            box-shadow: 0 0 0 2px var(--primary-color), 0 0 0 4px rgba(67, 97, 238, 0.2);
         }
         
         .label-badge .remove-label {
@@ -137,6 +148,10 @@ foreach ($questionnaires as $q) {
         
         .questionnaire-item.inactive .questionnaire-info {
             opacity: 0.7;
+        }
+        
+        .questionnaire-item.filter-hidden {
+            display: none;
         }
         
         .questionnaire-content {
@@ -245,6 +260,108 @@ foreach ($questionnaires as $q) {
         .status-badge.inactive {
             background-color: var(--danger-color);
             color: white;
+        }
+        
+        /* Панель фильтрации */
+        .filter-panel {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .filter-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.75rem;
+        }
+        
+        .filter-labels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .filter-label-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.35rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #dee2e6;
+            background-color: white;
+        }
+        
+        .filter-label-item:hover {
+            background-color: #e9ecef;
+        }
+        
+        .filter-label-item.selected {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .filter-label-item .badge {
+            margin-left: 0.5rem;
+            background-color: rgba(0,0,0,0.1);
+        }
+        
+        .filter-label-item.selected .badge {
+            background-color: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+            padding-top: 0.5rem;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .filter-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #dee2e6;
+        }
+        
+        .filter-badge:hover {
+            background-color: #e9ecef;
+        }
+        
+        .filter-badge.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .clear-filters {
+            color: var(--danger-color);
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-left: auto;
+        }
+        
+        .clear-filters:hover {
+            text-decoration: underline;
+        }
+        
+        .filter-stats {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-left: 1rem;
         }
         
         /* Стили для интерфейса опроса */
@@ -414,35 +531,6 @@ foreach ($questionnaires as $q) {
             margin-top: 10px;
         }
         
-        /* Фильтр активности */
-        .active-filter {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-        
-        .filter-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            border: 1px solid #dee2e6;
-        }
-        
-        .filter-badge:hover {
-            background-color: #e9ecef;
-        }
-        
-        .filter-badge.active {
-            background-color: var(--primary-color);
-            color: white;
-            border-color: var(--primary-color);
-        }
-        
         /* Адаптивные отступы */
         @media (max-width: 767px) {
             .container {
@@ -458,8 +546,18 @@ foreach ($questionnaires as $q) {
                 padding: 1rem;
             }
             
-            .active-filter {
-                flex-wrap: wrap;
+            .filter-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-badge {
+                text-align: center;
+            }
+            
+            .clear-filters {
+                margin-left: 0;
+                text-align: center;
             }
         }
     </style>
@@ -588,26 +686,68 @@ foreach ($questionnaires as $q) {
                     
                     <div class="col-md-8 mb-4">
                         <div class="card theme-card">
-                            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                            <div class="card-header bg-primary text-white">
                                 <h5 class="mb-0"><i class="bi bi-list-check"></i> Мои опросники</h5>
-                                <div class="active-filter">
-                                    <span class="filter-badge active" onclick="filterQuestionnaires('all')" id="filterAll">
-                                        <i class="bi bi-list"></i> Все
-                                    </span>
-                                    <span class="filter-badge" onclick="filterQuestionnaires('active')" id="filterActive">
-                                        <i class="bi bi-check-circle"></i> Активные
-                                    </span>
-                                    <span class="filter-badge" onclick="filterQuestionnaires('inactive')" id="filterInactive">
-                                        <i class="bi bi-x-circle"></i> Неактивные
-                                    </span>
-                                </div>
                             </div>
                             <div class="card-body">
+                                <!-- Панель фильтрации -->
+                                <div class="filter-panel">
+                                    <div class="filter-title">
+                                        <i class="bi bi-funnel"></i> Фильтры
+                                    </div>
+                                    
+                                    <!-- Фильтр по статусу активности -->
+                                    <div class="filter-actions mb-3">
+                                        <span class="filter-badge <?php echo !isset($_GET['filter']) || $_GET['filter'] === 'all' ? 'active' : ''; ?>" onclick="filterByStatus('all')" id="filterAll">
+                                            <i class="bi bi-list"></i> Все
+                                        </span>
+                                        <span class="filter-badge <?php echo isset($_GET['filter']) && $_GET['filter'] === 'active' ? 'active' : ''; ?>" onclick="filterByStatus('active')" id="filterActive">
+                                            <i class="bi bi-check-circle"></i> Активные
+                                        </span>
+                                        <span class="filter-badge <?php echo isset($_GET['filter']) && $_GET['filter'] === 'inactive' ? 'active' : ''; ?>" onclick="filterByStatus('inactive')" id="filterInactive">
+                                            <i class="bi bi-x-circle"></i> Неактивные
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- Фильтр по меткам -->
+                                    <?php if (!empty($labels)): ?>
+                                        <div class="filter-title">
+                                            <i class="bi bi-tags"></i> Фильтр по меткам
+                                        </div>
+                                        <div class="filter-labels" id="labelFilters">
+                                            <?php foreach ($labels as $label): ?>
+                                                <span class="filter-label-item" data-label-id="<?php echo $label['id']; ?>" 
+                                                      style="border-left: 3px solid <?php echo $label['color']; ?>"
+                                                      onclick="toggleLabelFilter(<?php echo $label['id']; ?>)">
+                                                    <?php echo htmlspecialchars($label['name']); ?>
+                                                    <span class="badge bg-secondary"><?php echo count(array_filter($questionnaire_labels, function($labels) use ($label) { 
+                                                        return in_array($label, $labels); 
+                                                    })); ?></span>
+                                                </span>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                    
+                                    <!-- Кнопки управления фильтрами -->
+                                    <div class="filter-actions">
+                                        <span class="filter-badge" onclick="clearAllFilters()">
+                                            <i class="bi bi-eraser"></i> Сбросить все фильтры
+                                        </span>
+                                        <span class="filter-stats" id="filterStats">
+                                            Показано: <span id="visibleCount"><?php echo count($questionnaires); ?></span> из <?php echo count($questionnaires); ?>
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Список опросников -->
                                 <div id="questionnairesList">
-                                    <?php foreach ($questionnaires as $q): ?>
+                                    <?php foreach ($questionnaires as $q): 
+                                        $labelIds = array_column($questionnaire_labels[$q['id']] ?? [], 'id');
+                                    ?>
                                         <div class="questionnaire-item <?php echo $q['is_active'] ? '' : 'inactive'; ?>" 
                                              data-id="<?php echo $q['id']; ?>"
-                                             data-status="<?php echo $q['is_active'] ? 'active' : 'inactive'; ?>">
+                                             data-status="<?php echo $q['is_active'] ? 'active' : 'inactive'; ?>"
+                                             data-labels="<?php echo implode(',', $labelIds); ?>">
                                             <div class="questionnaire-content">
                                                 <div class="questionnaire-info">
                                                     <div class="d-flex align-items-center gap-2 mb-2">
@@ -630,7 +770,8 @@ foreach ($questionnaires as $q) {
                                                     <div class="labels-container mb-2">
                                                         <?php if (isset($questionnaire_labels[$q['id']])): ?>
                                                             <?php foreach ($questionnaire_labels[$q['id']] as $label): ?>
-                                                                <span class="label-badge" style="background-color: <?php echo $label['color']; ?>">
+                                                                <span class="label-badge" style="background-color: <?php echo $label['color']; ?>" 
+                                                                      onclick="filterBySingleLabel(<?php echo $label['id']; ?>)">
                                                                     <?php echo htmlspecialchars($label['name']); ?>
                                                                     <i class="bi bi-x remove-label" data-label-id="<?php echo $label['id']; ?>" data-questionnaire-id="<?php echo $q['id']; ?>"></i>
                                                                 </span>
@@ -730,8 +871,12 @@ foreach ($questionnaires as $q) {
                                     <?php foreach ($labels as $label): ?>
                                         <div class="col-12 col-sm-6">
                                             <div class="d-flex justify-content-between align-items-center p-2 border rounded" data-id="<?php echo $label['id']; ?>">
-                                                <span class="label-badge" style="background-color: <?php echo $label['color']; ?>">
+                                                <span class="label-badge" style="background-color: <?php echo $label['color']; ?>" 
+                                                      onclick="filterBySingleLabel(<?php echo $label['id']; ?>)">
                                                     <?php echo htmlspecialchars($label['name']); ?>
+                                                    <span class="badge bg-light text-dark ms-1"><?php echo count(array_filter($questionnaire_labels, function($labels) use ($label) { 
+                                                        return in_array($label, $labels); 
+                                                    })); ?></span>
                                                 </span>
                                                 <div class="flex-shrink-0">
                                                     <button class="btn btn-sm btn-outline-primary edit-label" 
@@ -980,6 +1125,10 @@ foreach ($questionnaires as $q) {
         let surveyCurrentDataSource = "";
         let surveyCurrentQuestionnaire = null;
         
+        // Переменные для фильтрации
+        let selectedLabelFilters = new Set();
+        let currentStatusFilter = 'all';
+        
         // Инициализация при загрузке страницы
         document.addEventListener('DOMContentLoaded', function() {
             // Инициализация Select2
@@ -1036,8 +1185,8 @@ foreach ($questionnaires as $q) {
                 });
             });
             
-            // Устанавливаем активный фильтр
-            document.getElementById('filterAll').classList.add('active');
+            // Восстанавливаем состояние фильтров из localStorage
+            restoreFilters();
         });
         
         // Копирование публичной ссылки
@@ -1168,22 +1317,20 @@ foreach ($questionnaires as $q) {
                             questionnaireItem.classList.remove('inactive');
                             statusBadge.className = 'status-badge active';
                             statusBadge.textContent = 'Активен';
+                            questionnaireItem.dataset.status = 'active';
                             showAlert('Опросник активирован', 'success');
                         } else {
                             questionnaireItem.classList.add('inactive');
                             statusBadge.className = 'status-badge inactive';
                             statusBadge.textContent = 'Неактивен';
+                            questionnaireItem.dataset.status = 'inactive';
                             showAlert('Опросник деактивирован', 'info');
                         }
                         
-                        // Обновляем data-status
-                        questionnaireItem.dataset.status = isActive ? 'active' : 'inactive';
-                        
-                        // Обновляем фильтр
-                        applyCurrentFilter();
+                        // Применяем текущие фильтры
+                        applyFilters();
                     } else {
                         showAlert('Ошибка: ' + response.error, 'danger');
-                        // Возвращаем переключатель в исходное состояние
                         toggle.checked = !toggle.checked;
                     }
                 },
@@ -1192,49 +1339,6 @@ foreach ($questionnaires as $q) {
                     toggle.checked = !toggle.checked;
                 }
             });
-        }
-        
-        // Фильтрация опросников
-        let currentFilter = 'all';
-        
-        function filterQuestionnaires(filter) {
-            currentFilter = filter;
-            
-            // Обновляем активный класс у фильтров
-            document.querySelectorAll('.filter-badge').forEach(badge => {
-                badge.classList.remove('active');
-            });
-            document.getElementById('filter' + filter.charAt(0).toUpperCase() + filter.slice(1)).classList.add('active');
-            
-            applyCurrentFilter();
-        }
-        
-        function applyCurrentFilter() {
-            document.querySelectorAll('.questionnaire-item').forEach(item => {
-                const status = item.dataset.status;
-                
-                switch(currentFilter) {
-                    case 'all':
-                        item.style.display = 'block';
-                        break;
-                    case 'active':
-                        item.style.display = status === 'active' ? 'block' : 'none';
-                        break;
-                    case 'inactive':
-                        item.style.display = status === 'inactive' ? 'block' : 'none';
-                        break;
-                }
-            });
-            
-            // Показываем сообщение, если нет видимых опросников
-            const visibleItems = document.querySelectorAll('.questionnaire-item[style="display: block;"]');
-            const emptyMessage = document.querySelector('.empty-state');
-            
-            if (visibleItems.length === 0 && emptyMessage) {
-                emptyMessage.style.display = 'block';
-            } else if (emptyMessage) {
-                emptyMessage.style.display = 'none';
-            }
         }
         
         // Сохранение метки
@@ -1332,6 +1436,195 @@ foreach ($questionnaires as $q) {
                     }
                 }
             });
+        }
+        
+        // ========== ФУНКЦИИ ФИЛЬТРАЦИИ ==========
+        
+        // Фильтрация по статусу
+        function filterByStatus(status) {
+            currentStatusFilter = status;
+            
+            // Обновляем активный класс у фильтров статуса
+            document.querySelectorAll('.filter-badge').forEach(badge => {
+                badge.classList.remove('active');
+            });
+            
+            if (status === 'all') {
+                document.getElementById('filterAll').classList.add('active');
+            } else if (status === 'active') {
+                document.getElementById('filterActive').classList.add('active');
+            } else if (status === 'inactive') {
+                document.getElementById('filterInactive').classList.add('active');
+            }
+            
+            // Сохраняем состояние
+            saveFilters();
+            
+            // Применяем фильтры
+            applyFilters();
+        }
+        
+        // Переключение фильтра по метке
+        function toggleLabelFilter(labelId) {
+            if (selectedLabelFilters.has(labelId)) {
+                selectedLabelFilters.delete(labelId);
+            } else {
+                selectedLabelFilters.add(labelId);
+            }
+            
+            // Обновляем выделение элементов фильтра
+            updateLabelFilterSelection();
+            
+            // Сохраняем состояние
+            saveFilters();
+            
+            // Применяем фильтры
+            applyFilters();
+        }
+        
+        // Фильтрация по одной метке (клик на метке в опроснике)
+        function filterBySingleLabel(labelId) {
+            // Очищаем другие фильтры
+            selectedLabelFilters.clear();
+            selectedLabelFilters.add(labelId);
+            
+            // Обновляем выделение
+            updateLabelFilterSelection();
+            
+            // Сбрасываем фильтр статуса на "все"
+            currentStatusFilter = 'all';
+            document.querySelectorAll('.filter-badge').forEach(badge => {
+                badge.classList.remove('active');
+            });
+            document.getElementById('filterAll').classList.add('active');
+            
+            // Сохраняем состояние
+            saveFilters();
+            
+            // Применяем фильтры
+            applyFilters();
+        }
+        
+        // Обновление выделения элементов фильтра по меткам
+        function updateLabelFilterSelection() {
+            document.querySelectorAll('.filter-label-item').forEach(item => {
+                const labelId = parseInt(item.dataset.labelId);
+                if (selectedLabelFilters.has(labelId)) {
+                    item.classList.add('selected');
+                } else {
+                    item.classList.remove('selected');
+                }
+            });
+        }
+        
+        // Применение всех фильтров
+        function applyFilters() {
+            const questionnaireItems = document.querySelectorAll('.questionnaire-item');
+            let visibleCount = 0;
+            
+            questionnaireItems.forEach(item => {
+                const status = item.dataset.status;
+                const itemLabels = item.dataset.labels ? item.dataset.labels.split(',').map(Number) : [];
+                
+                // Проверка фильтра по статусу
+                let statusMatch = true;
+                if (currentStatusFilter === 'active') {
+                    statusMatch = status === 'active';
+                } else if (currentStatusFilter === 'inactive') {
+                    statusMatch = status === 'inactive';
+                }
+                
+                // Проверка фильтра по меткам
+                let labelsMatch = true;
+                if (selectedLabelFilters.size > 0) {
+                    // Опросник должен содержать ВСЕ выбранные метки
+                    labelsMatch = Array.from(selectedLabelFilters).every(labelId => 
+                        itemLabels.includes(labelId)
+                    );
+                }
+                
+                if (statusMatch && labelsMatch) {
+                    item.classList.remove('filter-hidden');
+                    visibleCount++;
+                } else {
+                    item.classList.add('filter-hidden');
+                }
+            });
+            
+            // Обновляем статистику
+            document.getElementById('visibleCount').textContent = visibleCount;
+            
+            // Показываем сообщение, если нет видимых опросников
+            const emptyMessage = document.querySelector('.empty-state');
+            if (visibleCount === 0) {
+                if (!emptyMessage) {
+                    const questionnairesList = document.getElementById('questionnairesList');
+                    const noResultsDiv = document.createElement('div');
+                    noResultsDiv.className = 'empty-state';
+                    noResultsDiv.id = 'noResultsMessage';
+                    noResultsDiv.innerHTML = `
+                        <i class="bi bi-search"></i>
+                        <p>Нет опросников, соответствующих выбранным фильтрам</p>
+                        <button class="btn btn-outline-primary btn-sm" onclick="clearAllFilters()">
+                            <i class="bi bi-eraser"></i> Сбросить фильтры
+                        </button>
+                    `;
+                    questionnairesList.appendChild(noResultsDiv);
+                }
+            } else {
+                const noResultsMessage = document.getElementById('noResultsMessage');
+                if (noResultsMessage) {
+                    noResultsMessage.remove();
+                }
+            }
+        }
+        
+        // Сброс всех фильтров
+        function clearAllFilters() {
+            currentStatusFilter = 'all';
+            selectedLabelFilters.clear();
+            
+            // Обновляем UI
+            document.querySelectorAll('.filter-badge').forEach(badge => {
+                badge.classList.remove('active');
+            });
+            document.getElementById('filterAll').classList.add('active');
+            
+            updateLabelFilterSelection();
+            
+            // Сохраняем состояние
+            saveFilters();
+            
+            // Применяем фильтры
+            applyFilters();
+        }
+        
+        // Сохранение состояния фильтров в localStorage
+        function saveFilters() {
+            const filters = {
+                status: currentStatusFilter,
+                labels: Array.from(selectedLabelFilters)
+            };
+            localStorage.setItem('questionnaireFilters', JSON.stringify(filters));
+        }
+        
+        // Восстановление состояния фильтров из localStorage
+        function restoreFilters() {
+            const saved = localStorage.getItem('questionnaireFilters');
+            if (saved) {
+                try {
+                    const filters = JSON.parse(saved);
+                    currentStatusFilter = filters.status || 'all';
+                    selectedLabelFilters = new Set(filters.labels || []);
+                    
+                    // Восстанавливаем UI
+                    filterByStatus(currentStatusFilter);
+                    updateLabelFilterSelection();
+                    applyFilters();
+                } catch (e) {
+                    console.error('Ошибка восстановления фильтров:', e);
+                }
+            }
         }
         
         // Открытие модального окна опроса
