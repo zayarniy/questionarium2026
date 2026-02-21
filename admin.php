@@ -757,13 +757,7 @@ function formatDate($date) {
                                                     </div>
                                                 </div>
                                                 <div class="questionnaire-actions">
-                                                    <!-- Кнопка перечитывания (НОВАЯ) -->
-                                                    <button class="btn btn-sm btn-outline-primary btn-refresh refresh-questionnaire" 
-                                                            data-id="<?php echo $q['id']; ?>"
-                                                            onclick="refreshQuestionnaireStats(<?php echo $q['id']; ?>, this)"
-                                                            title="Обновить статистику">
-                                                        <i class="bi bi-arrow-repeat"></i>
-                                                    </button>
+
                                                     
                                                     <!-- Переключатель активности -->
                                                     <div class="active-toggle">
@@ -774,7 +768,13 @@ function formatDate($date) {
                                                                    <?php echo $q['is_active'] ? 'checked' : ''; ?>>
                                                         </div>
                                                     </div>
-                                                    
+                                                    <!-- Кнопка перечитывания (НОВАЯ) -->
+                                                    <button class="btn btn-sm btn-outline-primary btn-refresh refresh-questionnaire" 
+                                                            data-id="<?php echo $q['id']; ?>"
+                                                            onclick="refreshQuestionnaireStats(<?php echo $q['id']; ?>, this)"
+                                                            title="Обновить">
+                                                        <i class="bi bi-arrow-repeat"></i>
+                                                    </button>                                                    
                                                     <!-- Кнопка для проведения опроса -->
                                                     <a href="survey.php?id=<?php echo $q['id']; ?>" class="btn btn-sm btn-success" target="_blank" title="Провести опрос">
                                                         <i class="bi bi-mic"></i> <span class="d-none d-sm-inline">Опрос</span>
