@@ -73,11 +73,52 @@ if (!$questionnaire) {
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
             transition: transform 0.3s, box-shadow 0.3s;
             margin-bottom: 15px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
         }
         
         .theme-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .theme-card .card-header {
+            flex-shrink: 0;
+        }
+        
+        .theme-card .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Контейнеры с прокруткой - все одинаковой высоты */
+        .scrollable-container {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0; /* Важно для flexbox */
+            max-height: none; /* Убираем ограничение */
+            padding-right: 5px;
+        }
+        
+        .topics-container {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+        
+        .questions-container {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+        
+        .selected-questions {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
         }
         
         /* Стили для тем */
@@ -112,12 +153,6 @@ if (!$questionnaire) {
         }
         
         /* Стили для вопросов */
-        .questions-container {
-            max-height: 500px;
-            overflow-y: auto;
-            padding-right: 5px;
-        }
-        
         .question-item {
             padding: 12px 15px;
             margin-bottom: 10px;
@@ -149,7 +184,7 @@ if (!$questionnaire) {
         .question-item .question-text {
             font-weight: 500;
             margin-bottom: 5px;
-            padding-right: 40px;
+            padding-right: 70px;
         }
         
         .question-item .question-note {
@@ -206,14 +241,8 @@ if (!$questionnaire) {
         }
         
         /* Стили для выбранных вопросов */
-        .selected-questions {
-            max-height: 400px;
-            overflow-y: auto;
-            padding-right: 5px;
-        }
-        
         .selected-question-item {
-            padding: 10px 12px;
+            padding: 12px 15px;
             margin-bottom: 8px;
             background-color: #f8f9fa;
             border-left: 4px solid var(--success-color);
@@ -237,21 +266,80 @@ if (!$questionnaire) {
             font-weight: bold;
             color: var(--primary-color);
             margin-right: 8px;
+            font-size: 1.1rem;
         }
         
-        .selected-question-item .remove-btn {
+        .selected-question-item .question-content {
+            padding-right: 70px;
+            margin-bottom: 5px;
+        }
+        
+        .selected-question-item .question-text {
+            font-weight: 500;
+        }
+        
+        .selected-question-item .topic-badge {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .selected-question-item .selected-note-icon {
+            position: absolute;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--warning-color);
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .selected-question-item:hover .selected-note-icon {
+            opacity: 1;
+        }
+        
+        .selected-question-item .selected-play-icon {
             position: absolute;
             right: 10px;
             top: 50%;
             transform: translateY(-50%);
-            color: var(--danger-color);
+            color: var(--primary-color);
+            font-size: 1.2rem;
             cursor: pointer;
             opacity: 0;
             transition: opacity 0.2s;
         }
         
+        .selected-question-item:hover .selected-play-icon {
+            opacity: 1;
+        }
+        
+        .selected-question-item .remove-btn {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--danger-color);
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 2;
+        }
+        
         .selected-question-item:hover .remove-btn {
             opacity: 1;
+        }
+        
+        .selected-question-item .remove-btn:hover {
+            color: #dc3545;
+            transform: translateY(-50%) scale(1.1);
         }
         
         /* Управление озвучкой */
@@ -399,6 +487,17 @@ if (!$questionnaire) {
                 flex-wrap: wrap;
                 justify-content: center;
             }
+            
+            .question-item .question-text,
+            .selected-question-item .question-content {
+                padding-right: 60px;
+            }
+            
+            /* На мобильных устройствах колонки могут быть разной высоты */
+            .theme-card {
+                height: auto;
+                min-height: 400px;
+            }
         }
         
         .empty-state {
@@ -417,6 +516,17 @@ if (!$questionnaire) {
             font-size: 0.85rem;
             color: #6c757d;
             margin-top: 10px;
+        }
+
+        /* Обеспечиваем одинаковую высоту для всех колонок */
+        .equal-height-row {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        
+        .equal-height-row > [class*='col-'] {
+            display: flex;
+            flex-direction: column;
         }
     </style>
 </head>
@@ -508,7 +618,7 @@ if (!$questionnaire) {
         </div>
 
         <!-- Основной контент -->
-        <div class="row" id="mainContent" style="display: none;">
+        <div class="row equal-height-row" id="mainContent" style="display: none;">
             <!-- Левая колонка: Темы -->
             <div class="col-lg-3 mb-4">
                 <div class="card theme-card">
@@ -533,7 +643,7 @@ if (!$questionnaire) {
 
             <!-- Центральная колонка: Вопросы -->
             <div class="col-lg-5 mb-4">
-                <div class="card theme-card h-100">
+                <div class="card theme-card">
                     <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                         <h5 class="mb-0"><i class="bi bi-list-check"></i> Вопросы по теме</h5>
                         <span class="badge bg-light text-dark" id="questionsCount">0</span>
@@ -556,7 +666,7 @@ if (!$questionnaire) {
 
             <!-- Правая колонка: Выбранные вопросы -->
             <div class="col-lg-4 mb-4">
-                <div class="card theme-card h-100">
+                <div class="card theme-card">
                     <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                         <h5 class="mb-0"><i class="bi bi-check-circle"></i> Выбранные вопросы</h5>
                         <span class="badge bg-light text-dark" id="selectedCount">0</span>
@@ -931,21 +1041,42 @@ if (!$questionnaire) {
                 const itemDiv = document.createElement('div');
                 itemDiv.className = 'selected-question-item';
                 itemDiv.dataset.id = question.id;
+                
+                let noteIcon = '';
+                if (question.note) {
+                    noteIcon = `<i class="bi bi-info-circle selected-note-icon" title="Показать примечание"></i>`;
+                }
+                
                 itemDiv.innerHTML = `
-                    <span class="question-number">${index + 1}.</span>
-                    <span class="question-text">${escapeHtml(question.question.substring(0, 50))}${question.question.length > 50 ? '...' : ''}</span>
                     <span class="remove-btn" title="Удалить">
                         <i class="bi bi-x-circle"></i>
                     </span>
-                    <div class="small text-muted mt-1">${escapeHtml(question.topic)}</div>
+                    <span class="question-number">${index + 1}.</span>
+                    <div class="question-content">
+                        <span class="question-text">${escapeHtml(question.question)}</span>
+                        ${noteIcon}
+                        <span class="selected-play-icon" title="Озвучить">
+                            <i class="bi bi-volume-up"></i>
+                        </span>
+                    </div>
+                    <span class="topic-badge">${escapeHtml(question.topic)}</span>
                 `;
                 
-                // Клик на вопрос для озвучки
-                itemDiv.addEventListener('click', function(e) {
-                    if (!e.target.closest('.remove-btn')) {
-                        playQuestion(question, itemDiv);
-                    }
+                // Клик на вопрос для озвучки (через иконку)
+                const playIcon = itemDiv.querySelector('.selected-play-icon');
+                playIcon.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    playQuestion(question, itemDiv);
                 });
+                
+                // Обработчик для иконки заметки
+                const noteIconEl = itemDiv.querySelector('.selected-note-icon');
+                if (noteIconEl) {
+                    noteIconEl.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        showNote(question.note);
+                    });
+                }
                 
                 // Кнопка удаления
                 const removeBtn = itemDiv.querySelector('.remove-btn');
