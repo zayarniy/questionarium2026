@@ -7,7 +7,7 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-$questionnaire_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$questionnaire_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $user_id = $_SESSION['user_id'];
 
 // Получаем информацию об опроснике
@@ -22,6 +22,7 @@ if (!$questionnaire) {
 ?>
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,7 +42,7 @@ if (!$questionnaire) {
             --light-color: #f8f9fa;
             --dark-color: #212529;
         }
-        
+
         body {
             background-color: #f5f7ff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -49,7 +50,7 @@ if (!$questionnaire) {
             display: flex;
             flex-direction: column;
         }
-        
+
         .header {
             background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
             color: white;
@@ -58,7 +59,7 @@ if (!$questionnaire) {
             margin-bottom: 2rem;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
         }
-        
+
         .section-title {
             color: var(--primary-color);
             border-bottom: 2px solid var(--accent-color);
@@ -66,7 +67,7 @@ if (!$questionnaire) {
             margin-bottom: 20px;
             font-weight: 600;
         }
-        
+
         .theme-card {
             border: none;
             border-radius: 10px;
@@ -77,30 +78,30 @@ if (!$questionnaire) {
             display: flex;
             flex-direction: column;
         }
-        
+
         .theme-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
         }
-        
+
         .theme-card .card-header {
             flex-shrink: 0;
             cursor: pointer;
             transition: background-color 0.2s;
         }
-        
+
         .theme-card .card-header:hover {
             background-color: var(--secondary-color) !important;
         }
-        
+
         .theme-card .card-header .collapse-icon {
             transition: transform 0.3s;
         }
-        
+
         .theme-card .card-header.collapsed .collapse-icon {
             transform: rotate(-90deg);
         }
-        
+
         .theme-card .card-body {
             flex: 1;
             display: flex;
@@ -108,11 +109,11 @@ if (!$questionnaire) {
             overflow: hidden;
             transition: all 0.3s;
         }
-        
+
         .theme-card .card-body.collapsed {
             display: none;
         }
-        
+
         /* Контейнеры с прокруткой - все одинаковой высоты */
         .scrollable-container {
             flex: 1;
@@ -121,25 +122,25 @@ if (!$questionnaire) {
             max-height: none;
             padding-right: 5px;
         }
-        
+
         .topics-container {
             flex: 1;
             overflow-y: auto;
             min-height: 0;
         }
-        
+
         .questions-container {
             flex: 1;
             overflow-y: auto;
             min-height: 0;
         }
-        
+
         .selected-questions {
             flex: 1;
             overflow-y: auto;
             min-height: 0;
         }
-        
+
         /* Стили для тем */
         .topic-item {
             padding: 10px 15px;
@@ -151,26 +152,26 @@ if (!$questionnaire) {
             transition: all 0.2s;
             border: 1px solid #dee2e6;
         }
-        
+
         .topic-item:hover {
             background-color: #e9f2ff;
             transform: translateX(5px);
         }
-        
+
         .topic-item.selected {
             border-left-color: var(--primary-color);
             background-color: #e9f2ff;
             border-color: var(--primary-color);
         }
-        
+
         .topic-item .topic-name {
             font-weight: 500;
         }
-        
+
         .topic-item .badge {
             float: right;
         }
-        
+
         /* Стили для вопросов */
         .question-item {
             padding: 12px 15px;
@@ -183,29 +184,29 @@ if (!$questionnaire) {
             position: relative;
             border: 1px solid #dee2e6;
         }
-        
+
         .question-item:hover {
             background-color: #e9f2ff;
             transform: translateX(5px);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
-        
+
         .question-item.selected {
             background-color: #e9f2ff;
             border-left-color: var(--success-color);
         }
-        
+
         .question-item.playing {
             background-color: #fff8e1;
             border-left-color: var(--warning-color);
         }
-        
+
         .question-item .question-text {
             font-weight: 500;
             margin-bottom: 5px;
             padding-right: 70px;
         }
-        
+
         .question-item .question-note {
             font-size: 0.85rem;
             color: #6c757d;
@@ -215,11 +216,11 @@ if (!$questionnaire) {
             margin-top: 5px;
             display: none;
         }
-        
+
         .question-item .question-note.show {
             display: block;
         }
-        
+
         .question-item .topic-badge {
             background-color: var(--primary-color);
             color: white;
@@ -229,7 +230,7 @@ if (!$questionnaire) {
             display: inline-block;
             margin-right: 5px;
         }
-        
+
         .play-icon {
             position: absolute;
             right: 10px;
@@ -239,11 +240,11 @@ if (!$questionnaire) {
             color: var(--primary-color);
             font-size: 1.2rem;
         }
-        
+
         .question-item:hover .play-icon {
             opacity: 1;
         }
-        
+
         .note-icon {
             position: absolute;
             right: 40px;
@@ -254,11 +255,11 @@ if (!$questionnaire) {
             opacity: 0.7;
             transition: opacity 0.2s;
         }
-        
+
         .note-icon:hover {
             opacity: 1;
         }
-        
+
         /* Стили для выбранных вопросов */
         .selected-question-item {
             padding: 12px 15px;
@@ -270,33 +271,33 @@ if (!$questionnaire) {
             cursor: pointer;
             transition: all 0.2s;
         }
-        
+
         .selected-question-item:hover {
             background-color: #e9f2ff;
             transform: translateX(5px);
         }
-        
+
         .selected-question-item.playing {
             background-color: #fff8e1;
             border-left-color: var(--warning-color);
         }
-        
+
         .selected-question-item .question-number {
             font-weight: bold;
             color: var(--primary-color);
             margin-right: 8px;
             font-size: 1.1rem;
         }
-        
+
         .selected-question-item .question-content {
             padding-right: 70px;
             margin-bottom: 5px;
         }
-        
+
         .selected-question-item .question-text {
             font-weight: 500;
         }
-        
+
         .selected-question-item .topic-badge {
             background-color: var(--primary-color);
             color: white;
@@ -306,7 +307,7 @@ if (!$questionnaire) {
             display: inline-block;
             margin-top: 5px;
         }
-        
+
         .selected-question-item .selected-note-icon {
             position: absolute;
             right: 40px;
@@ -318,11 +319,11 @@ if (!$questionnaire) {
             opacity: 0.7;
             transition: opacity 0.2s;
         }
-        
+
         .selected-question-item:hover .selected-note-icon {
             opacity: 1;
         }
-        
+
         .selected-question-item .selected-play-icon {
             position: absolute;
             right: 10px;
@@ -334,11 +335,11 @@ if (!$questionnaire) {
             opacity: 0;
             transition: opacity 0.2s;
         }
-        
+
         .selected-question-item:hover .selected-play-icon {
             opacity: 1;
         }
-        
+
         .selected-question-item .remove-btn {
             position: absolute;
             left: 10px;
@@ -351,16 +352,16 @@ if (!$questionnaire) {
             transition: opacity 0.2s;
             z-index: 2;
         }
-        
+
         .selected-question-item:hover .remove-btn {
             opacity: 1;
         }
-        
+
         .selected-question-item .remove-btn:hover {
             color: #dc3545;
             transform: translateY(-50%) scale(1.1);
         }
-        
+
         /* Управление озвучкой */
         .voice-control {
             background-color: white;
@@ -369,31 +370,31 @@ if (!$questionnaire) {
             display: inline-flex;
             align-items: center;
             gap: 15px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         }
-        
+
         .voice-toggle {
             display: flex;
             align-items: center;
             gap: 10px;
         }
-        
+
         .status-indicator {
             width: 12px;
             height: 12px;
             border-radius: 50%;
             display: inline-block;
         }
-        
+
         .status-on {
             background-color: #28a745;
             box-shadow: 0 0 10px #28a745;
         }
-        
+
         .status-off {
             background-color: #dc3545;
         }
-        
+
         /* Кнопки управления */
         .control-btn {
             width: 50px;
@@ -407,43 +408,43 @@ if (!$questionnaire) {
             transition: all 0.2s;
             background-color: white;
             color: var(--primary-color);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
-        
+
         .control-btn:hover {
             transform: scale(1.1);
         }
-        
+
         .control-btn:active {
             transform: scale(0.95);
         }
-        
+
         .control-btn.primary {
             background-color: var(--primary-color);
             color: white;
         }
-        
+
         .control-btn.success {
             background-color: var(--success-color);
             color: white;
         }
-        
+
         .control-btn.warning {
             background-color: var(--warning-color);
             color: white;
         }
-        
+
         .control-btn.danger {
             background-color: var(--danger-color);
             color: white;
         }
-        
+
         .control-btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
             transform: none;
         }
-        
+
         /* Статистика */
         .stats-container {
             display: flex;
@@ -451,85 +452,85 @@ if (!$questionnaire) {
             gap: 30px;
             margin: 20px 0;
         }
-        
+
         .stat-item {
             text-align: center;
         }
-        
+
         .stat-value {
             font-size: 2rem;
             font-weight: bold;
             color: var(--primary-color);
             line-height: 1;
         }
-        
+
         .stat-label {
             font-size: 0.85rem;
             color: #6c757d;
         }
-        
+
         /* Индикатор загрузки */
         .loading-spinner {
             display: none;
             text-align: center;
             padding: 40px;
         }
-        
+
         .loading-spinner.show {
             display: block;
         }
-        
+
         /* Модальное окно для заметки */
         .note-modal .modal-content {
             border-radius: 15px;
             border: none;
         }
-        
+
         .note-modal .modal-header {
             background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
             color: white;
             border-radius: 15px 15px 0 0;
         }
-        
+
         /* Адаптивность */
         @media (max-width: 768px) {
             .stats-container {
                 flex-wrap: wrap;
                 gap: 15px;
             }
-            
+
             .stat-item {
                 flex: 1 1 auto;
             }
-            
+
             .voice-control {
                 flex-wrap: wrap;
                 justify-content: center;
             }
-            
+
             .question-item .question-text,
             .selected-question-item .question-content {
                 padding-right: 60px;
             }
-            
+
             .theme-card {
                 height: auto;
                 min-height: 400px;
             }
         }
-        
+
         .empty-state {
             text-align: center;
             color: #6c757d;
             padding: 40px 20px;
         }
-        
+
         .empty-state i {
             font-size: 3rem;
             margin-bottom: 15px;
             color: #dee2e6;
         }
-        
+
         .footer-note {
             font-size: 0.85rem;
             color: #6c757d;
@@ -541,12 +542,12 @@ if (!$questionnaire) {
             display: flex;
             flex-wrap: wrap;
         }
-        
-        .equal-height-row > [class*='col-'] {
+
+        .equal-height-row>[class*='col-'] {
             display: flex;
             flex-direction: column;
         }
-        
+
         /* Кнопка случайного вопроса над списком */
         .random-question-btn {
             margin-bottom: 15px;
@@ -554,6 +555,7 @@ if (!$questionnaire) {
         }
     </style>
 </head>
+
 <body>
     <!-- Навигация -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
@@ -646,7 +648,8 @@ if (!$questionnaire) {
             <!-- Левая колонка: Темы -->
             <div class="col-lg-3 mb-4">
                 <div class="card theme-card">
-                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center" onclick="toggleCardBody(this)">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center"
+                        onclick="toggleCardBody(this)">
                         <h5 class="mb-0"><i class="bi bi-tags"></i> Темы</h5>
                         <i class="bi bi-chevron-down collapse-icon"></i>
                     </div>
@@ -669,16 +672,17 @@ if (!$questionnaire) {
             <!-- Центральная колонка: Вопросы -->
             <div class="col-lg-5 mb-4">
                 <div class="card theme-card">
-                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center" onclick="toggleCardBody(this)">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center"
+                        onclick="toggleCardBody(this)">
                         <h5 class="mb-0"><i class="bi bi-list-check"></i> Вопросы по теме</h5>
                         <span class="badge bg-light text-dark me-2" id="questionsCount">0</span>
                         <i class="bi bi-chevron-down collapse-icon"></i>
-                    </div>
+                    </div> <!-- Кнопка случайного вопроса над списком -->
+                    <button class="btn btn-success random-question-btn" id="randomQuestionBtn">
+                        <i class="bi bi-shuffle"></i> Случайный вопрос
+                    </button>
                     <div class="card-body">
-                        <!-- Кнопка случайного вопроса над списком -->
-                        <button class="btn btn-success random-question-btn" id="randomQuestionBtn">
-                            <i class="bi bi-shuffle"></i> Случайный вопрос
-                        </button>
+
                         <div id="questionsList" class="questions-container">
                             <div class="empty-state">
                                 <i class="bi bi-question-square"></i>
@@ -692,7 +696,8 @@ if (!$questionnaire) {
             <!-- Правая колонка: Выбранные вопросы -->
             <div class="col-lg-4 mb-4">
                 <div class="card theme-card">
-                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center" onclick="toggleCardBody(this)">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center"
+                        onclick="toggleCardBody(this)">
                         <h5 class="mb-0"><i class="bi bi-check-circle"></i> Выбранные вопросы</h5>
                         <span class="badge bg-light text-dark me-2" id="selectedCount">0</span>
                         <i class="bi bi-chevron-down collapse-icon"></i>
@@ -746,7 +751,7 @@ if (!$questionnaire) {
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <script>
         // Глобальные переменные
         let allQuestions = [];
@@ -757,16 +762,16 @@ if (!$questionnaire) {
         let speechSynth = window.speechSynthesis;
         let voices = [];
         let currentlyPlaying = null;
-        
+
         // URL опросника из PHP
         const questionnaireUrl = <?php echo json_encode($questionnaire['url']); ?>;
         const questionnaireName = <?php echo json_encode($questionnaire['name']); ?>;
-        
+
         // Инициализация при загрузке страницы
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             initSpeechSynthesis();
             loadQuestions();
-            
+
             // Обработчики событий
             document.getElementById('voiceToggle').addEventListener('change', toggleVoice);
             document.getElementById('testVoiceBtn').addEventListener('click', testVoice);
@@ -775,39 +780,39 @@ if (!$questionnaire) {
             document.getElementById('randomQuestionBtn').addEventListener('click', selectRandomQuestion);
             document.getElementById('clearAllBtn').addEventListener('click', clearAllSelected);
         });
-        
+
         // Функция сворачивания/разворачивания карточки
         function toggleCardBody(header) {
             const card = header.closest('.card');
             const body = card.querySelector('.card-body');
             const icon = header.querySelector('.collapse-icon');
-            
+
             body.classList.toggle('collapsed');
             header.classList.toggle('collapsed');
         }
-        
+
         // Инициализация синтеза речи
         function initSpeechSynthesis() {
             voices = speechSynth.getVoices();
-            
+
             if (voices.length === 0) {
-                speechSynth.addEventListener('voiceschanged', function() {
+                speechSynth.addEventListener('voiceschanged', function () {
                     voices = speechSynth.getVoices();
                 });
             }
-            
-            speechSynth.addEventListener('end', function() {
+
+            speechSynth.addEventListener('end', function () {
                 document.querySelectorAll('.playing').forEach(el => {
                     el.classList.remove('playing');
                 });
                 currentlyPlaying = null;
             });
         }
-        
+
         // Загрузка вопросов
         function loadQuestions() {
             showLoading(true);
-            
+
             fetch(questionnaireUrl)
                 .then(response => {
                     if (!response.ok) {
@@ -821,7 +826,7 @@ if (!$questionnaire) {
                     updateStats();
                     showLoading(false);
                     document.getElementById('mainContent').style.display = 'flex';
-                    document.getElementById('dataSourceInfo').textContent = 
+                    document.getElementById('dataSourceInfo').textContent =
                         `Вопросы загружены из опросника: ${questionnaireName}`;
                 })
                 .catch(error => {
@@ -834,26 +839,26 @@ if (!$questionnaire) {
                     `;
                 });
         }
-        
+
         // Парсинг TSV данных
         function parseQuestions(tsvContent) {
             allQuestions = [];
             const lines = tsvContent.split('\n');
-            
+
             // Пропускаем заголовок
             for (let i = 1; i < lines.length; i++) {
                 const line = lines[i].trim();
                 if (line === '') continue;
-                
+
                 const parts = line.split('\t');
-                
+
                 if (parts.length >= 2) {
                     const topic = parts[0].trim();
                     const question = parts[1].trim();
                     const note = parts.length >= 3 ? parts[2].trim() : '';
-                    
+
                     if (topic === '' && question === '') continue;
-                    
+
                     allQuestions.push({
                         id: i,
                         topic: topic,
@@ -862,21 +867,21 @@ if (!$questionnaire) {
                     });
                 }
             }
-            
+
             // Собираем уникальные темы
             topics = new Set(allQuestions.map(q => q.topic));
-            
+
             document.getElementById('totalQuestions').textContent = allQuestions.length;
         }
-        
+
         // Отображение тем
         function displayTopics() {
             const topicsList = document.getElementById('topicsList');
             topicsList.innerHTML = '';
-            
+
             Array.from(topics).sort().forEach(topic => {
                 const count = allQuestions.filter(q => q.topic === topic).length;
-                
+
                 const topicDiv = document.createElement('div');
                 topicDiv.className = 'topic-item';
                 topicDiv.dataset.topic = topic;
@@ -884,15 +889,15 @@ if (!$questionnaire) {
                     <span class="topic-name">${escapeHtml(topic)}</span>
                     <span class="badge bg-primary">${count}</span>
                 `;
-                
-                topicDiv.addEventListener('click', function() {
+
+                topicDiv.addEventListener('click', function () {
                     toggleTopic(topic);
                 });
-                
+
                 topicsList.appendChild(topicDiv);
             });
         }
-        
+
         // Переключение темы
         function toggleTopic(topic) {
             if (selectedTopics.has(topic)) {
@@ -900,12 +905,12 @@ if (!$questionnaire) {
             } else {
                 selectedTopics.add(topic);
             }
-            
+
             updateTopicsSelection();
             displayQuestions();
             updateStats();
         }
-        
+
         // Обновление выделения тем
         function updateTopicsSelection() {
             document.querySelectorAll('.topic-item').forEach(item => {
@@ -917,7 +922,7 @@ if (!$questionnaire) {
                 }
             });
         }
-        
+
         // Выбрать все темы
         function selectAllTopics() {
             selectedTopics = new Set(topics);
@@ -925,7 +930,7 @@ if (!$questionnaire) {
             displayQuestions();
             updateStats();
         }
-        
+
         // Снять все темы
         function deselectAllTopics() {
             selectedTopics.clear();
@@ -933,12 +938,12 @@ if (!$questionnaire) {
             displayQuestions();
             updateStats();
         }
-        
+
         // Отображение вопросов по выбранным темам
         function displayQuestions() {
             const questionsList = document.getElementById('questionsList');
             const questionsCount = document.getElementById('questionsCount');
-            
+
             if (selectedTopics.size === 0) {
                 questionsList.innerHTML = `
                     <div class="empty-state">
@@ -949,9 +954,9 @@ if (!$questionnaire) {
                 questionsCount.textContent = '0';
                 return;
             }
-            
+
             const filteredQuestions = allQuestions.filter(q => selectedTopics.has(q.topic));
-            
+
             if (filteredQuestions.length === 0) {
                 questionsList.innerHTML = `
                     <div class="empty-state">
@@ -962,22 +967,22 @@ if (!$questionnaire) {
                 questionsCount.textContent = '0';
                 return;
             }
-            
+
             questionsCount.textContent = filteredQuestions.length;
             questionsList.innerHTML = '';
-            
+
             filteredQuestions.forEach(question => {
                 const isSelected = selectedQuestions.some(q => q.id === question.id);
-                
+
                 const questionDiv = document.createElement('div');
                 questionDiv.className = `question-item ${isSelected ? 'selected' : ''}`;
                 questionDiv.dataset.id = question.id;
-                
+
                 let noteIcon = '';
                 if (question.note) {
                     noteIcon = `<i class="bi bi-info-circle note-icon" title="Показать примечание"></i>`;
                 }
-                
+
                 questionDiv.innerHTML = `
                     <div class="question-text">${escapeHtml(question.question)}</div>
                     <div class="d-flex align-items-center">
@@ -991,48 +996,48 @@ if (!$questionnaire) {
                         ${escapeHtml(question.note)}
                     </div>
                 `;
-                
+
                 // Обработчик клика на вопрос
-                questionDiv.addEventListener('click', function(e) {
+                questionDiv.addEventListener('click', function (e) {
                     // Проверяем, не кликнули ли на иконку заметки
                     if (e.target.closest('.note-icon')) {
                         showNote(question.note);
                         return;
                     }
-                    
+
                     // Проверяем, не кликнули ли на иконку озвучки
                     if (e.target.closest('.play-icon')) {
                         playQuestion(question, questionDiv);
                         return;
                     }
-                    
+
                     toggleQuestionSelection(question);
                 });
-                
+
                 // Обработчик для иконки заметки
                 const noteIconEl = questionDiv.querySelector('.note-icon');
                 if (noteIconEl) {
-                    noteIconEl.addEventListener('click', function(e) {
+                    noteIconEl.addEventListener('click', function (e) {
                         e.stopPropagation();
                         showNote(question.note);
                     });
                 }
-                
+
                 // Обработчик для иконки озвучки
                 const playIcon = questionDiv.querySelector('.play-icon');
-                playIcon.addEventListener('click', function(e) {
+                playIcon.addEventListener('click', function (e) {
                     e.stopPropagation();
                     playQuestion(question, questionDiv);
                 });
-                
+
                 questionsList.appendChild(questionDiv);
             });
         }
-        
+
         // Переключение выбора вопроса
         function toggleQuestionSelection(question) {
             const index = selectedQuestions.findIndex(q => q.id === question.id);
-            
+
             if (index === -1) {
                 // Добавляем вопрос
                 selectedQuestions.push(question);
@@ -1045,22 +1050,22 @@ if (!$questionnaire) {
                 selectedQuestions.splice(index, 1);
                 showAlert('Вопрос удален', 'info');
             }
-            
+
             // Обновляем отображение
             displayQuestions();
             displaySelectedQuestions();
             updateStats();
         }
-        
+
         // Отображение выбранных вопросов
         function displaySelectedQuestions() {
             const container = document.getElementById('selectedQuestionsList');
             const selectedCount = document.getElementById('selectedCount');
             const clearAllBtn = document.getElementById('clearAllBtn');
-            
+
             selectedCount.textContent = selectedQuestions.length;
             clearAllBtn.disabled = selectedQuestions.length === 0;
-            
+
             if (selectedQuestions.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
@@ -1070,19 +1075,19 @@ if (!$questionnaire) {
                 `;
                 return;
             }
-            
+
             container.innerHTML = '';
-            
+
             selectedQuestions.forEach((question, index) => {
                 const itemDiv = document.createElement('div');
                 itemDiv.className = 'selected-question-item';
                 itemDiv.dataset.id = question.id;
-                
+
                 let noteIcon = '';
                 if (question.note) {
                     noteIcon = `<i class="bi bi-info-circle selected-note-icon" title="Показать примечание"></i>`;
                 }
-                
+
                 itemDiv.innerHTML = `
                     <span class="remove-btn" title="Удалить">
                         <i class="bi bi-x-circle"></i>
@@ -1097,34 +1102,34 @@ if (!$questionnaire) {
                     </div>
                     <span class="topic-badge">${escapeHtml(question.topic)}</span>
                 `;
-                
+
                 // Клик на вопрос для озвучки (через иконку)
                 const playIcon = itemDiv.querySelector('.selected-play-icon');
-                playIcon.addEventListener('click', function(e) {
+                playIcon.addEventListener('click', function (e) {
                     e.stopPropagation();
                     playQuestion(question, itemDiv);
                 });
-                
+
                 // Обработчик для иконки заметки
                 const noteIconEl = itemDiv.querySelector('.selected-note-icon');
                 if (noteIconEl) {
-                    noteIconEl.addEventListener('click', function(e) {
+                    noteIconEl.addEventListener('click', function (e) {
                         e.stopPropagation();
                         showNote(question.note);
                     });
                 }
-                
+
                 // Кнопка удаления
                 const removeBtn = itemDiv.querySelector('.remove-btn');
-                removeBtn.addEventListener('click', function(e) {
+                removeBtn.addEventListener('click', function (e) {
                     e.stopPropagation();
                     removeSelectedQuestion(question.id);
                 });
-                
+
                 container.appendChild(itemDiv);
             });
         }
-        
+
         // Удаление выбранного вопроса
         function removeSelectedQuestion(questionId) {
             selectedQuestions = selectedQuestions.filter(q => q.id !== questionId);
@@ -1133,11 +1138,11 @@ if (!$questionnaire) {
             updateStats();
             showAlert('Вопрос удален', 'info');
         }
-        
+
         // Очистка всех выбранных вопросов
         function clearAllSelected() {
             if (selectedQuestions.length === 0) return;
-            
+
             if (confirm('Очистить все выбранные вопросы?')) {
                 selectedQuestions = [];
                 displayQuestions();
@@ -1146,74 +1151,74 @@ if (!$questionnaire) {
                 showAlert('Все вопросы удалены', 'info');
             }
         }
-        
+
         // Выбор случайного вопроса
         function selectRandomQuestion() {
             if (selectedTopics.size === 0) {
                 showAlert('Сначала выберите тему', 'warning');
                 return;
             }
-            
+
             const filteredQuestions = allQuestions.filter(q => selectedTopics.has(q.topic));
-            const availableQuestions = filteredQuestions.filter(q => 
+            const availableQuestions = filteredQuestions.filter(q =>
                 !selectedQuestions.some(sq => sq.id === q.id)
             );
-            
+
             if (availableQuestions.length === 0) {
                 showAlert('Нет доступных вопросов для выбора', 'warning');
                 return;
             }
-            
+
             const randomIndex = Math.floor(Math.random() * availableQuestions.length);
             const randomQuestion = availableQuestions[randomIndex];
-            
+
             toggleQuestionSelection(randomQuestion);
         }
-        
+
         // Озвучивание вопроса
         function playQuestion(question, element = null) {
             if (!speechEnabled) return;
-            
+
             // Останавливаем текущее воспроизведение
             speechSynth.cancel();
-            
+
             // Убираем выделение с предыдущего вопроса
             document.querySelectorAll('.playing').forEach(el => {
                 el.classList.remove('playing');
             });
-            
+
             // Выделяем текущий вопрос
             if (element) {
                 element.classList.add('playing');
             }
-            
+
             const utterance = new SpeechSynthesisUtterance(question.question);
             utterance.lang = 'ru-RU';
             utterance.rate = 0.9;
             utterance.pitch = 1;
-            
+
             const russianVoice = voices.find(voice => voice.lang.startsWith('ru'));
             if (russianVoice) {
                 utterance.voice = russianVoice;
             }
-            
+
             speechSynth.speak(utterance);
         }
-        
+
         // Показать заметку
         function showNote(note) {
             document.getElementById('noteModalBody').textContent = note;
             const modal = new bootstrap.Modal(document.getElementById('noteModal'));
             modal.show();
         }
-        
+
         // Обновление статистики
         function updateStats() {
             const filteredQuestions = allQuestions.filter(q => selectedTopics.has(q.topic));
             document.getElementById('filteredQuestions').textContent = filteredQuestions.length;
             document.getElementById('selectedQuestions').textContent = selectedQuestions.length;
         }
-        
+
         // Показать/скрыть индикатор загрузки
         function showLoading(show) {
             const spinner = document.getElementById('loadingSpinner');
@@ -1223,15 +1228,15 @@ if (!$questionnaire) {
                 spinner.classList.remove('show');
             }
         }
-        
+
         // Включение/выключение озвучки
         function toggleVoice() {
             const toggle = document.getElementById('voiceToggle');
             const status = document.getElementById('voiceStatus');
             const statusText = document.getElementById('voiceStatusText');
-            
+
             speechEnabled = toggle.checked;
-            
+
             if (speechEnabled) {
                 status.className = 'status-indicator status-on';
                 statusText.textContent = 'Озвучка включена';
@@ -1241,27 +1246,27 @@ if (!$questionnaire) {
                 speechSynth.cancel();
             }
         }
-        
+
         // Тест озвучки
         function testVoice() {
             if (!speechEnabled) {
                 showAlert('Сначала включите озвучку', 'warning');
                 return;
             }
-            
+
             const utterance = new SpeechSynthesisUtterance('Тестовое сообщение. Озвучка работает корректно.');
             utterance.lang = 'ru-RU';
             utterance.rate = 0.9;
             speechSynth.speak(utterance);
         }
-        
+
         // Экранирование HTML
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
         }
-        
+
         // Показать уведомление
         function showAlert(message, type) {
             const alertDiv = document.createElement('div');
@@ -1272,13 +1277,14 @@ if (!$questionnaire) {
                 <strong>${type === 'success' ? '✓' : type === 'danger' ? '✗' : type === 'warning' ? '⚠' : 'ℹ'}</strong> ${message}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             `;
-            
+
             document.body.appendChild(alertDiv);
-            
+
             setTimeout(() => {
                 alertDiv.remove();
             }, 3000);
         }
     </script>
 </body>
+
 </html>
