@@ -85,6 +85,20 @@ if (!$questionnaire) {
         
         .theme-card .card-header {
             flex-shrink: 0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .theme-card .card-header:hover {
+            background-color: var(--secondary-color) !important;
+        }
+        
+        .theme-card .card-header .collapse-icon {
+            transition: transform 0.3s;
+        }
+        
+        .theme-card .card-header.collapsed .collapse-icon {
+            transform: rotate(-90deg);
         }
         
         .theme-card .card-body {
@@ -92,14 +106,19 @@ if (!$questionnaire) {
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .theme-card .card-body.collapsed {
+            display: none;
         }
         
         /* Контейнеры с прокруткой - все одинаковой высоты */
         .scrollable-container {
             flex: 1;
             overflow-y: auto;
-            min-height: 0; /* Важно для flexbox */
-            max-height: none; /* Убираем ограничение */
+            min-height: 0;
+            max-height: none;
             padding-right: 5px;
         }
         
@@ -493,7 +512,6 @@ if (!$questionnaire) {
                 padding-right: 60px;
             }
             
-            /* На мобильных устройствах колонки могут быть разной высоты */
             .theme-card {
                 height: auto;
                 min-height: 400px;
@@ -527,6 +545,12 @@ if (!$questionnaire) {
         .equal-height-row > [class*='col-'] {
             display: flex;
             flex-direction: column;
+        }
+        
+        /* Кнопка случайного вопроса над списком */
+        .random-question-btn {
+            margin-bottom: 15px;
+            width: 100%;
         }
     </style>
 </head>
@@ -622,8 +646,9 @@ if (!$questionnaire) {
             <!-- Левая колонка: Темы -->
             <div class="col-lg-3 mb-4">
                 <div class="card theme-card">
-                    <div class="card-header bg-primary text-white">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center" onclick="toggleCardBody(this)">
                         <h5 class="mb-0"><i class="bi bi-tags"></i> Темы</h5>
+                        <i class="bi bi-chevron-down collapse-icon"></i>
                     </div>
                     <div class="card-body">
                         <div class="mb-3">
@@ -644,16 +669,16 @@ if (!$questionnaire) {
             <!-- Центральная колонка: Вопросы -->
             <div class="col-lg-5 mb-4">
                 <div class="card theme-card">
-                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center" onclick="toggleCardBody(this)">
                         <h5 class="mb-0"><i class="bi bi-list-check"></i> Вопросы по теме</h5>
-                        <span class="badge bg-light text-dark" id="questionsCount">0</span>
+                        <span class="badge bg-light text-dark me-2" id="questionsCount">0</span>
+                        <i class="bi bi-chevron-down collapse-icon"></i>
                     </div>
                     <div class="card-body">
-                        <div class="mb-3">
-                            <button class="btn btn-success w-100" id="randomQuestionBtn">
-                                <i class="bi bi-shuffle"></i> Случайный вопрос
-                            </button>
-                        </div>
+                        <!-- Кнопка случайного вопроса над списком -->
+                        <button class="btn btn-success random-question-btn" id="randomQuestionBtn">
+                            <i class="bi bi-shuffle"></i> Случайный вопрос
+                        </button>
                         <div id="questionsList" class="questions-container">
                             <div class="empty-state">
                                 <i class="bi bi-question-square"></i>
@@ -667,9 +692,10 @@ if (!$questionnaire) {
             <!-- Правая колонка: Выбранные вопросы -->
             <div class="col-lg-4 mb-4">
                 <div class="card theme-card">
-                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center" onclick="toggleCardBody(this)">
                         <h5 class="mb-0"><i class="bi bi-check-circle"></i> Выбранные вопросы</h5>
-                        <span class="badge bg-light text-dark" id="selectedCount">0</span>
+                        <span class="badge bg-light text-dark me-2" id="selectedCount">0</span>
+                        <i class="bi bi-chevron-down collapse-icon"></i>
                     </div>
                     <div class="card-body">
                         <div class="mb-3">
@@ -749,6 +775,16 @@ if (!$questionnaire) {
             document.getElementById('randomQuestionBtn').addEventListener('click', selectRandomQuestion);
             document.getElementById('clearAllBtn').addEventListener('click', clearAllSelected);
         });
+        
+        // Функция сворачивания/разворачивания карточки
+        function toggleCardBody(header) {
+            const card = header.closest('.card');
+            const body = card.querySelector('.card-body');
+            const icon = header.querySelector('.collapse-icon');
+            
+            body.classList.toggle('collapsed');
+            header.classList.toggle('collapsed');
+        }
         
         // Инициализация синтеза речи
         function initSpeechSynthesis() {
