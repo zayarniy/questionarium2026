@@ -119,6 +119,35 @@ foreach ($questionnaires as $q) {
             border-top: 1px solid rgba(0,0,0,0.125);
             margin-top: auto;
         }
+        
+        /* Индикатор активных фильтров */
+        .active-filters {
+            background-color: #e7f1ff;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .filter-chip {
+            display: inline-block;
+            background-color: #0d6efd;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 1rem;
+            margin-right: 0.25rem;
+            margin-bottom: 0.25rem;
+            font-size: 0.75rem;
+        }
+        
+        .filter-chip i {
+            cursor: pointer;
+            margin-left: 0.25rem;
+        }
+        
+        .filter-chip i:hover {
+            color: #ffc107;
+        }
     </style>
 </head>
 <body>
@@ -154,9 +183,23 @@ foreach ($questionnaires as $q) {
                         </div>
                         
                         <?php if (!empty($all_labels)): ?>
-                            <div class="mt-3">
-                                <button class="btn btn-sm btn-outline-secondary w-100" onclick="clearFilters()">
-                                    <i class="bi bi-eraser"></i> Сбросить фильтры
+                            <!-- Индикатор режима фильтрации (НОВЫЙ) -->
+                            <div class="alert alert-info mt-3 mb-2 p-2 small">
+                                <i class="bi bi-info-circle"></i> Режим: <strong>И</strong> (должны быть все выбранные метки)
+                            </div>
+                            
+                            <!-- Отображение выбранных фильтров (НОВЫЙ) -->
+                            <div id="activeFiltersContainer" class="active-filters" style="display: none;">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="small fw-bold">Выбрано:</span>
+                                    <span class="small text-primary" id="selectedFiltersCount">0</span>
+                                </div>
+                                <div id="activeFiltersList"></div>
+                            </div>
+                            
+                            <div class="mt-3 d-grid gap-2">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="clearFilters()">
+                                    <i class="bi bi-eraser"></i> Сбросить все
                                 </button>
                             </div>
                         <?php endif; ?>
@@ -170,6 +213,12 @@ foreach ($questionnaires as $q) {
                         <i class="bi bi-info-circle"></i> У пользователя пока нет активных опросников.
                     </div>
                 <?php else: ?>
+                    <!-- Информация о количестве опросников (НОВОЕ) -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>Всего опросников: <span id="totalCount"><?php echo count($questionnaires); ?></span></h5>
+                        <h5 class="text-primary">Показано: <span id="visibleCount"><?php echo count($questionnaires); ?></span></h5>
+                    </div>
+                
                     <div class="row" id="questionnairesContainer">
                         <?php foreach ($questionnaires as $q): ?>
                             <div class="col-md-6 mb-3 questionnaire-wrapper" 
@@ -191,7 +240,7 @@ foreach ($questionnaires as $q) {
                                             </div>
                                         <?php endif; ?>
                                         
-                                        <!-- Статистика вопросов и тем (НОВОЕ) -->
+                                        <!-- Статистика вопросов и тем -->
                                         <div class="stats-row">
                                             <span class="stat-item">
                                                 <i class="bi bi-question-circle"></i>
@@ -221,6 +270,11 @@ foreach ($questionnaires as $q) {
                                 </div>
                             </div>
                         <?php endforeach; ?>
+                    </div>
+                    
+                    <!-- Сообщение при отсутствии результатов фильтрации (НОВОЕ) -->
+                    <div id="noResultsMessage" class="alert alert-warning" style="display: none;">
+                        <i class="bi bi-exclamation-triangle"></i> Нет опросников, соответствующих выбранным фильтрам.
                     </div>
                 <?php endif; ?>
             </div>
@@ -262,36 +316,123 @@ foreach ($questionnaires as $q) {
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Фильтрация по меткам
-        document.querySelectorAll('.label-filter').forEach(checkbox => {
-            checkbox.addEventListener('change', filterQuestionnaires);
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            // Обновляем отображение активных фильтров при загрузке
+            updateActiveFiltersDisplay();
+            
+            // Добавляем обработчики для чекбоксов
+            document.querySelectorAll('.label-filter').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    filterQuestionnaires();
+                    updateActiveFiltersDisplay();
+                });
+            });
         });
 
+        // Фильтрация по меткам (режим И)
         function filterQuestionnaires() {
             const selectedLabels = Array.from(document.querySelectorAll('.label-filter:checked'))
                 .map(cb => cb.value);
+            
+            let visibleCount = 0;
             
             document.querySelectorAll('.questionnaire-wrapper').forEach(wrapper => {
                 const wrapperLabels = wrapper.dataset.labels ? wrapper.dataset.labels.split(',') : [];
                 
                 if (selectedLabels.length === 0) {
+                    // Если нет выбранных меток, показываем все
                     wrapper.style.display = 'block';
+                    visibleCount++;
                 } else {
-                    // Проверяем, есть ли хотя бы одна выбранная метка у опросника (логика ИЛИ)
-                    const hasSelectedLabel = selectedLabels.some(label => 
+                    // Режим И: опросник должен содержать ВСЕ выбранные метки
+                    const hasAllLabels = selectedLabels.every(label => 
                         wrapperLabels.includes(label)
                     );
-                    wrapper.style.display = hasSelectedLabel ? 'block' : 'none';
+                    
+                    if (hasAllLabels) {
+                        wrapper.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        wrapper.style.display = 'none';
+                    }
                 }
+            });
+            
+            // Обновляем счетчики
+            document.getElementById('visibleCount').textContent = visibleCount;
+            
+            // Показываем/скрываем сообщение о отсутствии результатов
+            const noResults = document.getElementById('noResultsMessage');
+            if (visibleCount === 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+            
+            // Обновляем отображение активных фильтров
+            updateActiveFiltersDisplay();
+        }
+
+        // Обновление отображения активных фильтров (НОВАЯ ФУНКЦИЯ)
+        function updateActiveFiltersDisplay() {
+            const selectedLabels = Array.from(document.querySelectorAll('.label-filter:checked'));
+            const container = document.getElementById('activeFiltersContainer');
+            const listContainer = document.getElementById('activeFiltersList');
+            const countSpan = document.getElementById('selectedFiltersCount');
+            
+            if (selectedLabels.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            container.style.display = 'block';
+            countSpan.textContent = selectedLabels.length;
+            
+            // Получаем названия меток
+            const labelNames = [];
+            selectedLabels.forEach(cb => {
+                const labelId = cb.value;
+                const labelElement = document.querySelector(`label[for="label_${labelId}"] .label-badge`);
+                if (labelElement) {
+                    labelNames.push({
+                        id: labelId,
+                        name: labelElement.textContent.trim(),
+                        color: labelElement.style.backgroundColor
+                    });
+                }
+            });
+            
+            // Создаем чипсы для каждой выбранной метки
+            listContainer.innerHTML = '';
+            labelNames.forEach(label => {
+                const chip = document.createElement('span');
+                chip.className = 'filter-chip';
+                chip.style.backgroundColor = label.color;
+                chip.innerHTML = `
+                    ${label.name} <i class="bi bi-x" onclick="removeFilter('${label.id}')"></i>
+                `;
+                listContainer.appendChild(chip);
             });
         }
 
-        // Сброс фильтров
+        // Удаление отдельного фильтра (НОВАЯ ФУНКЦИЯ)
+        function removeFilter(labelId) {
+            const checkbox = document.getElementById(`label_${labelId}`);
+            if (checkbox) {
+                checkbox.checked = false;
+                filterQuestionnaires();
+                updateActiveFiltersDisplay();
+            }
+        }
+
+        // Сброс всех фильтров
         function clearFilters() {
             document.querySelectorAll('.label-filter:checked').forEach(cb => {
                 cb.checked = false;
             });
             filterQuestionnaires();
+            updateActiveFiltersDisplay();
         }
 
         // Просмотр вопросов опросника
@@ -349,10 +490,14 @@ foreach ($questionnaires as $q) {
                 const parts = line.split('\t');
                 if (parts.length >= 2) {
                     const topic = parts[0].trim();
+                    const question = parts[1].trim();
+                    // ИЗМЕНЕНО: берем данные из 4-го столбца (индекс 3) для примечания
+                    const note = parts.length >= 4 ? parts[3].trim() : (parts.length >= 3 ? parts[2].trim() : '');
+                    
                     questions.push({
                         topic: topic,
-                        question: parts[1].trim(),
-                        note: parts[2] ? parts[2].trim() : ''
+                        question: question,
+                        note: note
                     });
                     topics.add(topic);
                 }
